@@ -3,7 +3,22 @@
 [Play on GitHub Pages](https://hadabo.github.io/oreo-clicker/)
 · [CI and deployments](https://github.com/hadabo/oreo-clicker/actions/workflows/pages.yml)
 
-## Playing v2.1
+## Download or install
+
+Open the [game](https://hadabo.github.io/oreo-clicker/) online and select **Download**
+(the down arrow beside Settings).
+
+- **Install:** Choose **Install game** when offered, or use the browser's install
+  menu. In Safari on iPhone or iPad use **Share → Add to Home Screen**.
+  Open the app online first and wait for **Ready to play offline** in Download.
+- **Portable file:** Choose **Download game (.html)**. Open that file in a
+  desktop browser without a server or internet connection. It contains both
+  modes and all artwork, but not your save. Download it again to get updates.
+
+Use **Settings → Export** before switching copies and **Import** in the new
+copy. File storage varies by browser and can change if you move the file.
+
+## Playing v2.2
 
 Use the mode switch above the playfield. Both modes use the same Oreo balance,
 shop, automatic production, prestige upgrades and achievements.
@@ -22,9 +37,12 @@ shop, automatic production, prestige upgrades and achievements.
   from the last completed layer. Opening Settings or hiding the tab pauses
   the moving wafer. Gadget production continues while you play either mode.
 
-Each mode has six stages. Classic counts lifetime taps; Stack requires a single
-run and speeds up after each stage. Each stage pays its bonus once per mode,
-even across retries and prestige. Play continues after the final stage.
+Both modes have endless stages. After the six opening stages, each new target
+adds 200 lifetime taps in Classic or eight layers in one Stack run. Each
+four-stage round ends in **Sugar rush**: double the first-clear bonus,
+power taps every 10 taps in Classic, and extra edge repairs in Stack.
+Stack slows down at the start of the next round. Each stage pays its bonus
+once per mode, even across retries and prestige.
 See the [gameplay study](docs/gameplay.md) for targets, rewards and pacing.
 
 Use **Shop**, **Progress** and **Stats** to buy gadgets, see the stage map
@@ -55,7 +73,7 @@ commit [package-lock.json](package-lock.json) with [package.json](package.json).
 | `npm run test:coverage` | Run tests with V8 coverage in `coverage/` |
 | `npm run lint` | Run ESLint without modifying files; warnings fail the check |
 | `npm run lint:fix` | Apply available ESLint fixes |
-| `npm run build` | Generate the production site in `build/` |
+| `npm run build` | Generate the site, offline worker and standalone `build/oreo-clicker.html` |
 | `npm run preview` | Serve an existing build at <http://localhost:4173/oreo-clicker/> |
 | `npm run check` | Run the same lint, test and production build checks as CI |
 | `npm run deploy` | Request a fresh deployment of remote `master` via an authenticated GitHub CLI |
@@ -74,8 +92,13 @@ path is set in [vite.config.js](vite.config.js). To roll back, revert the
 problematic change on `master` and let the workflow publish the new build.
 Dependabot checks npm dependencies and Actions weekly.
 
-The service worker in `public/` retires the old cache-first worker. If an
-older installation shows the previous interface, close old tabs and reload.
+Download and offline caching are production features. Use `npm run build`
+then `npm run preview` to test them on localhost. [The offline build](scripts/offline.js)
+bundles the portable file and adds a release-specific asset list to the
+[service worker](scripts/service-worker.js). The worker caches the complete
+release, including lazy panels. Close all game tabs and installed windows
+to let a waiting update activate, then reopen. Save data is separate from
+the release cache.
 
 ## Project map
 

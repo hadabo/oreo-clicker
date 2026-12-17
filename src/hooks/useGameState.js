@@ -4,7 +4,7 @@ import { formatNumber } from '../utils/formatNumber'
 import reducer from '../reducer'
 import { loadProgress, saveProgress } from '../utils/saveManager'
 import { useSettings } from '../context/SettingsContext'
-import { STAGES } from '../utils/stages'
+import { clearedStage } from '../utils/stages'
 
 export function useGameState() {
   const [state, dispatch] = useReducer(reducer, undefined, loadProgress)
@@ -27,7 +27,7 @@ export function useGameState() {
     const previous = latest.current
     latest.current = state
     if (previous.mode !== state.mode || previous.tower !== state.tower ||
-        (previous.lifetimeTaps !== state.lifetimeTaps && STAGES.some(stage => stage.classic === state.lifetimeTaps)) ||
+        (previous.lifetimeTaps !== state.lifetimeTaps && clearedStage('classic', state.lifetimeTaps)) ||
         previous.gadgets !== state.gadgets || previous.prestige !== state.prestige ||
         (previous.ticks !== state.ticks && state.ticks % settings.autoSaveInterval === 0)) {
       checkpoint()

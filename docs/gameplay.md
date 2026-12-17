@@ -1,10 +1,42 @@
 # Gameplay study: Classic and Stack 3D
 
-This is a rules analysis and simulation of v2.0 against v2.1, not a player survey.
+This is a rules analysis and simulation, not a player survey.
 The goal is a first purchase in a few seconds, a visible reason to continue
 and a useful choice between relaxed tapping and timed play.
 
-## What changed and why
+## v2.2: endless stages
+
+The six opening targets and payouts below are unchanged. Starting at 500
+lifetime taps or 28 layers, the next target is calculated directly from
+the score. Extra stage `n` (starting at 1) ends at `500 + 200n` taps or
+`28 + 8n` layers. Its first-clear payout is `600 + 100n`, doubled on
+every fourth extra stage. The map shows six nearby stages, not the entire
+history. Existing saves continue from their counts without back pay.
+
+| First round | Classic taps | Stack layers | Crossing | Bonus |
+| --- | ---: | ---: | ---: | ---: |
+| Vanilla sky 1 | 700 | 36 | 780 ms | 700 |
+| Fudge falls 1 | 900 | 44 | 740 ms | 800 |
+| Star swirl 1 | 1,100 | 52 | 700 ms | 900 |
+| Sugar rush 1 | 1,300 | 60 | 660 ms | 2,000 |
+
+Classic's multiplier still grows by one per stage. Sugar rush halves the
+charge interval to 10 taps. In Stack, clearing Cookie cosmos or any later
+stage restores up to 12 units on both axes (30 for Sugar rush), including
+on replays. The next round returns to 780 ms so speed never becomes
+unplayable. Ordinary layer earnings and perfect-drop repairs still apply.
+
+Repeating the timing experiment below for v2.2 gives these counts out of
+1,000 runs per profile. Each run ends at a miss or 60 layers; changes in
+run length also shift subsequent draws from the seeded sequence.
+
+| Uniform error | Median height | Reached 28 | Reached 36 | Reached 60 |
+| --- | ---: | ---: | ---: | ---: |
+| ±60 ms | 60 | 1,000 | 1,000 | 1,000 |
+| ±120 ms | 60 | 997 | 954 | 517 |
+| ±200 ms | 24 | 258 | 50 | 0 |
+
+## v2.0 to v2.1: what changed and why
 
 - **Onboarding:** The shop used to be the only immediate target. Both modes
   now show a named stage, current count, target and first-clear payout. A
@@ -54,8 +86,9 @@ Start with seed 29 per group. For every drop, set
 `seed = seed * 16807 % 2147483647`, then evaluate `sweep` at half the crossing
 time plus `(2 * seed / 2147483647 - 1) * bound`. Feed the offset into
 `dropLayer`. The baseline is commit `7f22a64` (no repair, crossing decreases
-65 ms per layer from 1,900 to 680 ms). The updated rules are in
-[tower.js](../src/modes/stack/tower.js) and [stages.js](../src/utils/stages.js).
+65 ms per layer from 1,900 to 680 ms). The comparison uses v2.1 (`18acae4`).
+Current rules are in [tower.js](../src/modes/stack/tower.js) and
+[stages.js](../src/utils/stages.js).
 
 | Uniform error | Median height, old → new | Reached 21, old → new | Reached 28, old → new |
 | --- | ---: | ---: | ---: |

@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import Oreo from './Game'
 import { ThemeProvider } from './context/ThemeContext'
 import { SettingsProvider } from './context/SettingsContext'
-import { loadProgress, importSave } from './utils/saveManager'
+import { loadProgress, saveProgress, importSave } from './utils/saveManager'
 
 vi.mock('./hooks/useSound', () => ({ useSound: () => ({ playSound: vi.fn() }) }))
 
@@ -86,6 +86,22 @@ test('Classic stage pays immediately, survives reload and charges a power tap', 
   fireEvent.click(nextTap)
   expect(screen.getByText('58 Oreos')).toBeInTheDocument()
   fireEvent.click(button('Progress'))
-  expect(screen.getByText('Classic stages · 1/6')).toBeInTheDocument()
+  expect(screen.getByText('Classic stages · 1 cleared')).toBeInTheDocument()
   expect(await screen.findByText('Combo Starter')).toBeInTheDocument()
+})
+
+test('a returning player can clear an endless stage and resume with a fresh meter and a bounded map', () => {
+  saveProgress({ ...loadProgress(), lifetimeTaps: 1299 })
+  const game = renderGame()
+  expect(screen.getByText('Power tap ready · ×10')).toBeInTheDocument()
+  fireEvent.click(button('Click to earn Oreo cookies'))
+  expect(loadProgress()).toMatchObject({ lifetimeTaps: 1300, oreos: 2010 })
+  game.unmount()
+  renderGame()
+  expect(screen.getByText('Stage 11 · Vanilla sky 2')).toBeInTheDocument()
+  expect(screen.getByRole('progressbar', { name: 'Vanilla sky 2' }).value).toBe(0)
+  expect(screen.getByText('Power tap in 20')).toBeInTheDocument()
+  fireEvent.click(button('Progress'))
+  expect(screen.getByText('Classic stages · 10 cleared')).toBeInTheDocument()
+  expect(screen.getByText('Vanilla sky 2').closest('ol').children).toHaveLength(6)
 })

@@ -22,7 +22,7 @@ export default [
     languageOptions: { globals: globals.vitest },
   },
   {
-    files: ['public/service-worker.js'],
+    files: ['scripts/service-worker.js'],
     languageOptions: { globals: globals.serviceworker },
   },
 ]

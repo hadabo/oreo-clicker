@@ -3,16 +3,16 @@ import { newTower, dropLayer } from './modes/stack/tower'
 import { calculatePrestigePoints, calculatePrestigeMultiplier } from './utils/prestige'
 import { applyPrestigeUpgrades } from './utils/prestigeUpgrades'
 import { calculateComboMultiplier } from './utils/combo'
-import { powerTap, STAGES } from './utils/stages'
+import { clearedStage, powerCharge } from './utils/stages'
 
 export function clickValue(state) {
   return OREO_CLICK_VALUE * (state.prestige?.multiplier || 1) *
     applyPrestigeUpgrades(state, 'click') * calculateComboMultiplier(state.combo || 0) *
-    powerTap(state.lifetimeTaps ?? state.clicks)
+    powerCharge(state.lifetimeTaps ?? state.clicks).multiplier
 }
 
 function awardStage(state, mode, score) {
-  const cleared = STAGES.find(stage => stage[mode] === score)
+  const cleared = clearedStage(mode, score)
   if (!cleared) return state
   const message = {
     type: 'success', time: 2,

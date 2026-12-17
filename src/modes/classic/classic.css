@@ -62,7 +62,17 @@
   pointer-events: none;
   animation: burst 600ms ease-out forwards;
 }
-.combo { display: inline-block; color: #ffea94; animation: pop 200ms; }
+.combo { display: inline-block; position: relative; color: #ffea94; animation: pop 200ms; }
+.combo::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+  animation: combo-expiry 1s linear forwards;
+}
+@keyframes combo-expiry { to { transform: scaleX(0); } }
 @keyframes burst {
   from { transform: translate(-50%, -50%) scale(.7); }
   to { transform: translate(-50%, -95px) scale(1.15); opacity: 0; }

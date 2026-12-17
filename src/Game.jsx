@@ -3,6 +3,7 @@ import Header from './components/Header'
 import Notifications from './components/Notifications'
 import ErrorBoundary from './components/ErrorBoundary'
 import Settings from './components/Settings'
+import DownloadGame from './components/DownloadGame'
 import ProgressIndicator from './components/ProgressIndicator'
 import { StageMeter, StageMap } from './components/Stages'
 import Icon from './components/Icon'
@@ -73,7 +74,10 @@ function Oreo() {
             Stack 3D
           </button>
         </div>
-        <Settings state={state} onImportSave={actions.importSave} onOpenChange={setSettingsOpen} />
+        <div className="game-tools">
+          {import.meta.env.PROD && import.meta.env.MODE !== 'portable' && <DownloadGame onOpenChange={setSettingsOpen} />}
+          <Settings state={state} onImportSave={actions.importSave} onOpenChange={setSettingsOpen} />
+        </div>
       </header>
       {saveError && <div role="alert">{saveError}</div>}
       <main className="oreo-bg">

@@ -52,3 +52,19 @@ test('the first stage speeds up the sweep, but a replay cannot claim its bonus t
   expect(second.oreos).toBe(46)
   expect(second.messages).toHaveLength(1)
 })
+
+test('rush clears repair both edges and reset the pace, but only a new record pays the bonus', () => {
+  let tower = newTower()
+  for (let i = 0; i < 58; i++) tower = dropLayer(tower, 0)
+  tower = dropLayer(tower, 40)
+  const start = { tower, mode: 'stack', oreos: 0 }
+  const action = { type: 'DROP_LAYER', offset: -50 }
+  const first = reducer(start, action)
+  expect(first.oreos).toBe(2060)
+  expect(first.tower.layers.at(-1)).toEqual({ x: 10, y: 0, width: 90, depth: 80 })
+  expect(validTower(first.tower)).toBe(true)
+  expect(crossingTime(60)).toBeGreaterThan(crossingTime(59))
+  const replay = reducer({ ...start, tower: { ...tower, best: 60 } }, action)
+  expect(replay.tower).toEqual(first.tower)
+  expect(replay.oreos).toBe(60)
+})

@@ -69,9 +69,10 @@
 .stage-map li > span {
   display: grid;
   place-items: center;
-  width: 32px;
+  min-width: 32px;
+  padding-inline: 5px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: 16px;
   background: white;
   border: 1px solid var(--line);
 }

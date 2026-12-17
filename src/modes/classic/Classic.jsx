@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import biscuit from '../../assets/images/oreo.png'
 import { useSettings } from '../../context/SettingsContext'
 import { calculateComboMultiplier } from '../../utils/combo'
-import { powerTap } from '../../utils/stages'
+import { powerCharge } from '../../utils/stages'
 import Icon from '../../components/Icon'
 import './classic.css'
 
@@ -10,7 +10,7 @@ export default function Classic({ combo, taps, value, onClick }) {
   const { settings } = useSettings()
   const [bursts, setBursts] = useState([])
   const sequence = useRef(0)
-  const power = powerTap(taps)
+  const { interval, remaining, multiplier: power } = powerCharge(taps)
 
   const tap = event => {
     onClick()
@@ -28,7 +28,7 @@ export default function Classic({ combo, taps, value, onClick }) {
   return (
     <div className="classic">
       <button className={`big-biscuit ${power > 1 ? 'charged' : ''}`} onClick={tap}
-        style={{ '--charge': `${(taps % 20) * 5}%` }} aria-label="Click to earn Oreo cookies">
+        style={{ '--charge': `${100 * (interval - remaining) / interval}%` }} aria-label="Click to earn Oreo cookies">
         <img src={biscuit} className="oreo-biscuit" alt="" draggable="false" />
         {bursts.map(({ id, left, top, value }) => (
           <span className="burst" key={id} aria-hidden="true" style={{ left, top }}
@@ -45,7 +45,7 @@ export default function Classic({ combo, taps, value, onClick }) {
         </div>
         <div className="charge-info">
           <Icon name="bolt" />
-          {power > 1 ? `Power tap ready · ×${power}` : `Power tap in ${20 - taps % 20}`}
+          {power > 1 ? `Power tap ready · ×${power}` : `Power tap in ${remaining}`}
         </div>
       </div>
     </div>
