@@ -19,28 +19,17 @@ export function calculatePrestigeMultiplier(points) {
   return 1 + (points * 0.1)
 }
 
-/**
- * Check if player can prestige
- */
-export function canPrestige(totalOreos) {
-  return totalOreos >= 1000000
-}
-
-/**
- * Get prestige requirements for display
- */
-export function getPrestigeInfo(totalOreos, currentPoints) {
-  const potentialPoints = calculatePrestigePoints(totalOreos)
-  const newPoints = potentialPoints > currentPoints ? potentialPoints - currentPoints : 0
-  const currentMultiplier = calculatePrestigeMultiplier(currentPoints)
-  const nextMultiplier = calculatePrestigeMultiplier(currentPoints + newPoints)
-  
+export function getPrestigeInfo({ oreos, prestige }) {
+  // The wallet can shrink when upgrades are bought. Banked earnings never do.
+  const banked = prestige?.totalEarned ?? 0
+  const earned = calculatePrestigePoints(banked)
+  const total = banked + oreos
+  const potential = calculatePrestigePoints(total)
   return {
-    canPrestige: canPrestige(totalOreos),
-    potentialPoints,
-    newPoints,
-    currentMultiplier,
-    nextMultiplier,
-    required: 1000000
+    total,
+    newPoints: potential - earned,
+    currentMultiplier: calculatePrestigeMultiplier(earned),
+    nextMultiplier: calculatePrestigeMultiplier(potential),
+    required: (earned + 1) ** 2 * 1000000 - banked,
   }
 }

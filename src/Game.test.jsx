@@ -70,6 +70,32 @@ test('rejects an invalid backup instead of replacing existing progress', async (
   await expect(importSave(new File(['{}'], 'broken.json'))).rejects.toThrow('Invalid save')
 })
 
+test('backgrounding the app saves taps and boost charge before the next timed save', () => {
+  saveProgress({ ...loadProgress(), clicks: 19 })
+  renderGame()
+  fireEvent.click(button('Click to earn Oreo cookies'))
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+  fireEvent(document, new Event('visibilitychange'))
+  expect(loadProgress()).toMatchObject({ clicks: 20, boostCharge: 1 })
+})
+
+test('the prestige star disappears after claiming and stays gone after spending and reloading', async () => {
+  saveProgress({ ...loadProgress(), oreos: 1000000 })
+  const game = renderGame()
+  expect(screen.getByLabelText('Prestige available')).toBeInTheDocument()
+  fireEvent.click(button('Progress'))
+  fireEvent.click(button(/Prestige available/))
+  fireEvent.click(button('Prestige!'))
+  expect(screen.queryByLabelText('Prestige available')).not.toBeInTheDocument()
+  fireEvent.click(button(/Enhanced Clicks/))
+  game.unmount()
+  renderGame()
+  fireEvent.click(button('Progress'))
+  expect(screen.queryByRole('button', { name: /Prestige available/ })).not.toBeInTheDocument()
+  expect(screen.getByRole('progressbar', { name: 'Next prestige' }).max).toBe(3000000)
+  expect(await screen.findByText('Permanent Power')).toBeInTheDocument()
+})
+
 test('Classic stage pays immediately, survives reload and charges a power tap', async () => {
   const game = renderGame()
   await screen.findByRole('button', { name: /Buy pointer/ })

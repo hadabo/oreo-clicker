@@ -74,6 +74,8 @@
   "prestigeUpgrades": [],
   "goldenOreosCollected": 0,
   "combo": 0,
+  "boostCharge": 0,
+  "boostLeft": 0,
   "maxCombo": 0,
   "trophies": [
     {

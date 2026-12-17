@@ -16,6 +16,19 @@
 }
 .panel h2 { font-size: 21px; letter-spacing: -.6px; margin: 20px 0 10px; }
 .panel p { color: var(--muted); font-size: 14px; margin: -6px 0 18px; }
+.panel .wallet {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: sticky;
+  top: 0;
+  background: #f5f8ff;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  font-weight: 850;
+  z-index: 1;
+}
+.wallet small { margin-left: auto; }
 .panel ul { display: grid; gap: 10px; }
 .buy-gadget, .buy-prestige-upgrade, .stat-display, .trophy-display, .progress-indicator {
   width: 100%;
@@ -95,6 +108,7 @@
 .available .gadget-cost, .buy-prestige-upgrade:enabled .upgrade-cost { background: #144cca; color: white; }
 .available, .buy-prestige-upgrade:enabled { border-color: #aec6ff; }
 .upgrade-locked-msg { grid-column: 2 / -1; }
+.upgrade-store summary { cursor: pointer; font-weight: 800; padding-block: 16px; }
 .trophy-desc { grid-column: 2 / -1; }
 .stat-value { font-variant-numeric: tabular-nums; color: #1246b8; }
 .progress-indicator { display: block; }
@@ -114,24 +128,47 @@
   padding: 12px 20px;
   font-weight: bold;
 }
-.prestige-button { display: flex; align-items: center; gap: 16px; margin: auto; }
-.prestige-details, .prestige-stats { font-size: 13px; }
-.prestige-confirm {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  background: #04132ccc;
+.prestige-card { margin-top: 16px; padding: 14px; background: #fff6d9; border-radius: 16px; }
+.prestige-card progress { width: 100%; accent-color: #996200; height: 10px; }
+.prestige-button { margin-top: 12px; width: 100%; font-size: 14px; }
+.prestige-confirm p, .prestige-confirm .button-group { margin: 16px 0; }
+.prestige-cancel { background: #edf1fa; }
+.panels button { position: relative; }
+.prestige-ready {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  padding: 2px;
+  background: #ffdf83;
+  color: #573100;
+  border-radius: 50%;
+  line-height: 0;
 }
-.prestige-confirm-content { margin: 16px; background: white; color: var(--ink); padding: 28px; border-radius: 20px; }
-.prestige-rewards { padding: 20px 0; }
-.prestige-cancel { background: #edf1fa; margin-right: 10px; }
+.prestige-ready .line-icon { width: 16px; height: 16px; }
 
-@media (max-width: 760px) {
-  .shop-container { max-height: none; }
-  .panels { margin: 12px 12px 0; }
-  .panel { padding: 0 12px 14px; overflow: visible; }
+@media (max-width: 760px), (max-height: 500px) {
+  .shop-container { display: contents; }
+  .panels {
+    grid-row: 2;
+    margin: 0;
+    color: #dceaff;
+    background: #ffffff16;
+    border-color: #ffffff30;
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    .panels button { flex-direction: row; gap: 6px; min-height: 40px; }
+  }
+  .panels button { flex: 1 1 0; flex-direction: column; gap: 1px; font-size: 12px; min-height: 50px; padding: 4px; }
+  .panels button[aria-pressed="true"] { background: #eaf3ff; }
+  .prestige-ready { top: 0; right: 3px; }
+  .panel {
+    grid-row: 1;
+    padding: 0 12px 14px;
+    border-radius: 20px;
+    background: #f5f8ff;
+    scroll-padding-top: 52px;
+    overscroll-behavior: contain;
+  }
 }
 @media (max-width: 420px) {
   .panel button, .trophy-display, .stat-display { padding: 10px; column-gap: 8px; font-size: 14px; }

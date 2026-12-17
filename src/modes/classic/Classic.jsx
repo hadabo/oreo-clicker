@@ -19,6 +19,7 @@ export default function Classic({ combo, taps, value, onClick }) {
     const burst = {
       id: ++sequence.current,
       value: Number(value.toFixed(2)),
+      power: power > 1,
       left: event.detail ? event.clientX - rect.left : rect.width / 2,
       top: event.detail ? event.clientY - rect.top : rect.height / 2,
     }
@@ -30,8 +31,8 @@ export default function Classic({ combo, taps, value, onClick }) {
       <button className={`big-biscuit ${power > 1 ? 'charged' : ''}`} onClick={tap}
         style={{ '--charge': `${100 * (interval - remaining) / interval}%` }} aria-label="Click to earn Oreo cookies">
         <img src={biscuit} className="oreo-biscuit" alt="" draggable="false" />
-        {bursts.map(({ id, left, top, value }) => (
-          <span className="burst" key={id} aria-hidden="true" style={{ left, top }}
+        {bursts.map(({ id, left, top, value, power }) => (
+          <span className={`burst${power ? ' power-burst' : ''}`} key={id} aria-hidden="true" style={{ left, top }}
             onAnimationEnd={() => setBursts(items => items.filter(item => item.id !== id))}>
             +{value}
           </span>

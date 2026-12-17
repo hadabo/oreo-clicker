@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon'
 
-export default function DownloadGame({ onOpenChange }) {
+export default function InstallGame({ onOpenChange }) {
   const dialog = useRef(null)
   const [prompt, setPrompt] = useState(null)
   const [installed, setInstalled] = useState(() =>
@@ -26,7 +26,7 @@ export default function DownloadGame({ onOpenChange }) {
   }, [])
 
   useEffect(() => {
-    const unavailable = 'Offline caching unavailable. Download the file instead.'
+    const unavailable = 'Offline play unavailable. Check your connection and browser storage, then reload.'
     if (!('serviceWorker' in navigator)) {
       setStatus(unavailable)
       return
@@ -58,32 +58,30 @@ export default function DownloadGame({ onOpenChange }) {
 
   return (
     <>
-      <button className="download-toggle" aria-label="Download game" title="Download game"
+      <button className="install-toggle" aria-label={installed ? 'Offline status' : 'Install game'} title={installed ? 'Offline status' : 'Install game'}
         onClick={() => {
           onOpenChange(true)
           dialog.current.showModal()
         }}>
-        <Icon name="export" /><span>Download</span>
+        <Icon name={installed ? 'check' : 'install'} /><span>{installed ? 'Installed' : 'Install'}</span>
       </button>
-      <dialog ref={dialog} className="settings-panel download-panel" aria-label="Play offline"
+      <dialog ref={dialog} className="settings-panel install-panel" aria-label="Play offline"
         onClose={() => onOpenChange(false)}>
         <div className="settings-header">
           <h3>Play offline</h3>
-          <button className="settings-close" aria-label="Close download" onClick={() => dialog.current.close()}>✕</button>
+          <button className="settings-close" aria-label="Close install" onClick={() => dialog.current.close()}>✕</button>
         </div>
         <div className="settings-section">
           <h4>{installed ? 'Installed game' : 'Install on this device'}</h4>
           <p role="status">{status}</p>
           {!installed && (prompt
-            ? <button className="settings-button" onClick={install}>Install game</button>
-            : <p>Look for <b>Install app</b> in the browser menu. On iPhone or iPad, use Safari → Share → Add to Home Screen.</p>)}
-        </div>
-        <div className="settings-section">
-          <h4>Keep a portable copy</h4>
-          <p>Open the downloaded file in a desktop browser. It has its own save. Use Settings → Export and Import to move progress.</p>
-          <a className="settings-button" href={`${import.meta.env.BASE_URL}oreo-clicker.html`} download="oreo-clicker.html">
-            <Icon name="export" /> Download game (.html)
-          </a>
+            ? <button className="settings-button" onClick={install}><Icon name="install" /> Install app</button>
+            : <>
+              <p><b>Chrome or Edge:</b> Open the browser menu and choose Install app or Add to Home screen.</p>
+              <p><b>iPhone or iPad:</b> Open in Safari → Share → Add to Home Screen. Enable Open as Web App if offered.</p>
+              <p><b>Mac Safari:</b> Choose File → Add to Dock.</p>
+            </>)}
+          {!installed && <p>Open the installed game online once. Use Settings → Export to back up your progress before switching browsers.</p>}
         </div>
       </dialog>
     </>

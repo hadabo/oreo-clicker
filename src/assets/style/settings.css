@@ -1,5 +1,5 @@
 .game-tools { display: flex; justify-self: end; gap: 8px; }
-.settings-toggle, .settings-close, .download-toggle {
+.settings-toggle, .settings-close, .install-toggle {
   display: grid;
   place-items: center;
   width: 44px;
@@ -9,18 +9,18 @@
   background: #ffffff16;
   transition: transform 160ms ease;
 }
-.download-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; width: auto; padding: 0 12px; font-size: 14px; font-weight: 700; }
-.download-toggle:hover { background: #ffffff26; }
-.download-panel p { margin-bottom: 10px; color: var(--muted); font-size: 14px; }
-.download-panel a.settings-button { display: block; text-align: center; background: #144cca; color: white; text-decoration: none; }
-.download-panel a.settings-button:hover { background: #10399f; }
+.install-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; width: auto; padding: 0 12px; font-size: 14px; font-weight: 700; }
+.install-toggle:hover { background: #ffffff26; }
+.install-panel p { margin-block: 10px; color: var(--muted); font-size: 14px; }
+.install-panel .settings-button { background: #144cca; color: white; }
+.install-panel .settings-button:hover { background: #10399f; }
 @media (max-width: 900px) {
-  .download-toggle span { display: none; }
-  .download-toggle { width: 44px; padding: 0; }
+  .install-toggle span { display: none; }
+  .install-toggle { width: 44px; padding: 0; }
 }
 @media (max-width: 390px) {
-  .top-bar:has(.download-toggle) { grid-template-columns: 1fr auto; }
-  .top-bar:has(.download-toggle) .header-logo { display: none; }
+  .top-bar:has(.install-toggle) { grid-template-columns: 1fr auto; }
+  .top-bar:has(.install-toggle) .header-logo { display: none; }
 }
 .settings-toggle:hover { transform: rotate(10deg); }
 .settings-close { background: #edf1fa; }

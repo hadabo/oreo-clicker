@@ -97,13 +97,14 @@ i { font-style: normal; }
 
 .oreo-bg { grid-template-columns: minmax(0, 1fr) clamp(360px, 34vw, 460px); padding-bottom: 24px; }
 .playfield, .shop-container { border-radius: 30px; min-width: 0; }
+.playfield[hidden] { display: none; }
 
 .playfield {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 1.8svh, 24px);
+  gap: clamp(8px, 1.2svh, 20px);
   min-height: max(600px, calc(100svh - 116px));
   background:
     radial-gradient(circle, #ffffff1c 1px, transparent 1.5px) center / 26px 26px,
@@ -163,6 +164,25 @@ i { font-style: normal; }
 }
 .oreo-speed::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #76ffd0; margin-right: 8px; }
 .play-stack .oreo-speed { padding-block: 4px; margin-top: 4px; }
+.boost-meter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid #ffffff30;
+  border-radius: 20px;
+  background: #06163985;
+  font-size: 13px;
+  font-weight: 750;
+}
+.boost-meter .line-icon { width: 17px; color: #ffdf83; }
+.boost-pips { display: flex; gap: 3px; }
+.boost-pips i { width: 10px; height: 14px; transform: skew(-12deg); border-radius: 3px; background: #ffffff38; }
+.boost-pips .lit { background: #84ffdf; }
+.boosted { background: #ffdf83; color: #342416; animation: pop 300ms; }
+.boosted .line-icon { color: inherit; }
+.boosted i { background: #34241636; }
+.boosted .lit { background: #342416; }
 
 .notifications-center {
   position: fixed;
@@ -199,29 +219,64 @@ i { font-style: normal; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 @keyframes pop { 0% { transform: scale(.9); } 55% { transform: scale(1.09); } }
 
-@media (max-width: 760px) {
-  .top-bar, .oreo-bg { padding-inline: 12px; gap: 12px; }
-  .top-bar {
-    height: 72px;
-    grid-template-columns: auto 1fr auto;
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    background: var(--color-background);
+@media (max-width: 760px), (max-height: 500px) {
+  .oreo-clicker {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  button { scroll-margin-top: 76px; }
+  .top-bar, .oreo-bg { padding-inline: 8px; gap: 8px; width: 100%; margin: 0; }
+  .top-bar {
+    flex: 0 0 64px;
+    grid-template-columns: auto 1fr auto;
+  }
   .header-title, .modes svg { display: none; }
   .oreo-logo { width: clamp(54px, 18vw, 94px); }
   .switch { padding: 3px; gap: 2px; }
   .switch button { font-size: 14px; padding: 0 6px; }
-  .oreo-bg { grid-template-columns: 1fr; }
+  .oreo-bg {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding-bottom: 6px;
+    flex: 1;
+    min-height: 0;
+  }
   .playfield, .shop-container { border-radius: 22px; }
-  .playfield { min-height: 0; padding: 20px 0; gap: 8px; }
+  .playfield { min-height: 0; padding: clamp(10px, 2dvh, 24px) 0; gap: 10px; overflow-y: auto; justify-content: flex-start; }
+  .playfield > * { flex-shrink: 0; }
   .stage-meter { width: 94%; padding: 9px 12px; font-size: 13px; }
   .stage-title { gap: 5px; }
   .stage-title span { font-size: 12px; }
   .stage-title .line-icon { width: 16px; }
   .oreo-speed, .classic-hint { font-size: 13px; margin-top: 6px; }
+  .oreos-counter { font-size: clamp(34px, 5dvh, 52px); }
+  .notifications-center { bottom: calc(80px + env(safe-area-inset-bottom)); font-size: 13px; }
+}
+@media (max-height: 740px) {
+  .top-bar { flex-basis: 56px; }
+  .playfield { padding: 7px 0; gap: 5px; }
+  .balance { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  .oreos-counter { font-size: 26px; }
+  .balance .oreo-speed, .play-stack .oreo-speed { margin-top: 0; font-size: 12px; padding: 4px 8px; }
+  .stage-meter { padding-block: 5px; }
+  .stage-track { margin-top: 2px; }
+  .boost-meter { padding: 4px 10px; font-size: 12px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .top-bar { flex-basis: 52px; }
+  .oreo-bg { gap: 4px; padding-bottom: 2px; }
+  .playfield {
+    display: grid;
+    grid-template-columns: 43% minmax(0, 1fr);
+    grid-template-rows: 1fr auto 1fr;
+    justify-items: center;
+    padding: 2px;
+  }
+  .playfield .stage-meter { align-self: end; }
+  .playfield .boost-meter { align-self: start; }
+  .playfield .classic, .playfield .stack { grid-column: 2; grid-row: 1 / 4; height: 100%; }
 }
 
 .animations-disabled *, .animations-disabled *::before, .animations-disabled *::after {

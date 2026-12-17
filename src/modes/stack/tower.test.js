@@ -49,7 +49,8 @@ test('the first stage speeds up the sweep, but a replay cannot claim its bonus t
   expect(crossingTime(first.tower.height)).toBeLessThan(crossingTime(2))
   const missed = reducer(first, { type: 'DROP_LAYER', offset: 101 })
   const second = climb(reducer(missed, { type: 'RETRY_STACK' }))
-  expect(second.oreos).toBe(46)
+  expect(second.oreos).toBe(28 + 2 * 18)
+  expect(second.boostLeft).toBe(2)
   expect(second.messages).toHaveLength(1)
 })
 

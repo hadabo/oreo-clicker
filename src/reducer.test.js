@@ -1,5 +1,6 @@
 import reducer from './reducer';
 import { OREO_CLICK_VALUE } from './constants';
+import { newTower } from './modes/stack/tower';
 
 describe('Game Reducer', () => {
   const initialState = {
@@ -26,11 +27,42 @@ describe('Game Reducer', () => {
     const reset = reducer({ ...initialState, clicks: 35, oreos: 1000000 }, {
       type: 'PRESTIGE', payload: { initialGadgets: initialState.gadgets }
     });
+
     expect(reset.clicks).toBe(0);
     expect(reset.lifetimeTaps).toBe(35);
     const next = reducer(reset, { type: 'GET_OREO' });
     expect(next.lifetimeTaps).toBe(36);
     expect(next.oreos).toBeCloseTo(1.1);
+  });
+
+  test('buying an upgrade never lets a player reclaim points or reset without a reward', () => {
+    const prestige = { type: 'PRESTIGE', payload: { initialGadgets: [] } };
+    const first = reducer({ ...initialState, oreos: 1250000 }, prestige);
+    expect(reducer(first, prestige)).toBe(first);
+    const spent = reducer(first, {
+      type: 'BUY_PRESTIGE_UPGRADE', payload: { upgrade: { id: 'click_power_1', cost: 1 } }
+    });
+    const short = { ...spent, oreos: 2749999 };
+    expect(reducer(short, prestige)).toBe(short);
+    const next = reducer({ ...spent, oreos: 2750000 }, prestige);
+    expect(next.prestige).toEqual({ level: 2, points: 1, multiplier: 1.2, totalEarned: 4000000 });
+  });
+
+  test('power taps and perfect drops charge a shared boost for five successful actions only', () => {
+    const tap = { type: 'GET_OREO' };
+    const drop = { type: 'DROP_LAYER', offset: 0 };
+    let state = reducer({ ...initialState, clicks: 19, tower: newTower() }, tap);
+    state = reducer(state, { type: 'SET_MODE', mode: 'stack' });
+    state = reducer(reducer(state, drop), drop);
+    expect(state).toMatchObject({ oreos: 11, boostCharge: 0, boostLeft: 5 });
+    state = reducer(state, { type: 'DROP_LAYER', offset: 15 });
+    expect(state).toMatchObject({ oreos: 27, boostLeft: 4, tower: { reward: 6 } });
+    state = reducer(state, { type: 'DROP_LAYER', offset: 100 });
+    expect(state.boostLeft).toBe(4);
+    state = reducer(state, { type: 'SET_MODE', mode: 'classic' });
+    for (let i = 0; i < 4; i++) state = reducer(state, tap);
+    expect(state).toMatchObject({ oreos: 35, boostLeft: 0 });
+    expect(reducer({ ...state, combo: 0 }, tap).oreos).toBe(36);
   });
 
   test('BUY_GADGET action updates state correctly', () => {

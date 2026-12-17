@@ -37,7 +37,7 @@ export function StageMap({ state }) {
   return (
     <>
       <h2>{mode === 'classic' ? 'Classic' : 'Stack 3D'} stages · {index} cleared</h2>
-      <p>{mode === 'classic' ? 'Lifetime taps increase your power multiplier.' : 'Beat your best height in one run.'} Stages never end. Sugar rush pays double.</p>
+      <p>{mode === 'classic' ? 'Lifetime taps increase your power multiplier.' : 'Beat your best height in one run.'} Stages never end. Sugar rush doubles the stage bonus.</p>
       <ol className="stage-map" start={start + 1}>
         {Array.from({ length: 6 }, (_, offset) => {
           const i = start + offset
@@ -51,6 +51,8 @@ export function StageMap({ state }) {
           )
         })}
       </ol>
+      <h2>Double Oreos</h2>
+      <p>Combine three power taps or perfect drops to double your next five taps or landings. Switch modes anytime without losing your charge.</p>
     </>
   )
 }

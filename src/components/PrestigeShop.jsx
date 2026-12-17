@@ -66,10 +66,10 @@ function PrestigeShop({ prestige, prestigeUpgrades = [], onPurchase }) {
   }
 
   return (
-    <div>
-      <h2 className="oreo-font">
-        <Icon name="star" /> Prestige Shop ({prestige.points} {prestige.points !== 1 ? 'Points' : 'Point'})
-      </h2>
+    <details className="upgrade-store" open={prestige.points > 0}>
+      <summary>
+        <Icon name="star" /> Prestige upgrades · {prestige.points} {prestige.points !== 1 ? 'points' : 'point'}
+      </summary>
       <ul className="prestige-upgrades-list">
         {PRESTIGE_UPGRADES.map(upgrade => {
           const owned = isOwned(upgrade.id)
@@ -104,7 +104,7 @@ function PrestigeShop({ prestige, prestigeUpgrades = [], onPurchase }) {
           )
         })}
       </ul>
-    </div>
+    </details>
   )
 }
 

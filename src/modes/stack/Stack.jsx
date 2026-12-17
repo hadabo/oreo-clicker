@@ -20,9 +20,11 @@ function Wafer({ layer, top, level }) {
   )
 }
 
-export default function Stack({ tower, onDrop, onRetry, settingsOpen }) {
+export default function Stack({ tower, onDrop, onRetry, pauseRequested }) {
   const { height, layers, best, over, reward } = tower
   const top = layers[layers.length - 1]
+  const perfect = height > 0 && reward >= height * 3
+  const edge = height % 2 ? top.depth : top.width
   const [running, setRunning] = useState(false)
   const [paused, setPaused] = useState(false)
   const slider = useRef(null)
@@ -39,10 +41,10 @@ export default function Stack({ tower, onDrop, onRetry, settingsOpen }) {
 
   useEffect(() => {
     if (!running) return
-    if (settingsOpen) pause()
+    if (pauseRequested) pause()
     document.addEventListener('visibilitychange', pause)
     return () => document.removeEventListener('visibilitychange', pause)
-  }, [running, settingsOpen])
+  }, [running, pauseRequested])
 
   useLayoutEffect(() => {
     if (tower === previous.current) return
@@ -51,8 +53,8 @@ export default function Stack({ tower, onDrop, onRetry, settingsOpen }) {
     if (over) {
       setRunning(false)
       playSound('error')
-    } else if (reward) playSound(reward > height ? 'purchase' : 'click')
-  }, [tower, height, over, reward, playSound])
+    } else if (reward) playSound(perfect ? 'purchase' : 'click')
+  }, [tower, perfect, over, reward, playSound])
 
   useLayoutEffect(() => {
     if (over) return
@@ -97,14 +99,17 @@ export default function Stack({ tower, onDrop, onRetry, settingsOpen }) {
             )}
           </span>
         </span>
-        {!over && <span className="aim" aria-hidden="true"><span ref={marker} /></span>}
+        {!over && <span className="aim" aria-hidden="true" style={{ '--zone': `${(edge - 0.5) * 1.72}px` }}>
+          <span ref={marker} />
+        </span>}
         <span className="stack-result" key={`${height}-${over}`} aria-live="polite">
           {over ? `Missed! ${height} stacked` : running && reward > 0 &&
-            `${reward > height ? 'Perfect! ' : ''}+${reward} ${reward === 1 ? 'Oreo' : 'Oreos'}`}
+            `${perfect ? 'Perfect! ' : ''}+${reward} ${reward === 1 ? 'Oreo' : 'Oreos'}`}
         </span>
         <span className="stack-action">{label}</span>
       </button>
-      <p id="stack-help">Tap or press Space at center. Perfect drops repair the edge and pay 3×.</p>
+      <p id="stack-help">{over ? 'Your Oreos are safe. Try for a new best!' :
+        'Land in teal. Hit gold for 3× and edge repair.'}</p>
     </div>
   )
 }

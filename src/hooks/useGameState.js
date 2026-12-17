@@ -35,8 +35,15 @@ export function useGameState() {
   }, [state, settings.autoSaveInterval, checkpoint])
 
   useEffect(() => {
+    const saveWhenHidden = () => {
+      if (document.hidden) checkpoint()
+    }
+    document.addEventListener('visibilitychange', saveWhenHidden)
     window.addEventListener('pagehide', checkpoint)
-    return () => window.removeEventListener('pagehide', checkpoint)
+    return () => {
+      document.removeEventListener('visibilitychange', saveWhenHidden)
+      window.removeEventListener('pagehide', checkpoint)
+    }
   }, [checkpoint])
 
   const getOreo = useCallback(() => {

@@ -40,6 +40,12 @@ describe('Validation Utils', () => {
       };
       expect(validateGameState(invalidState)).toBe(false);
     });
+
+    test('accepts legacy saves but rejects unlimited or conflicting boost counters', () => {
+      expect(validateGameState({ ...validState, boostLeft: 6 })).toBe(false);
+      expect(validateGameState({ ...validState, boostCharge: 1, boostLeft: 2 })).toBe(false);
+      expect(validateGameState({ ...validState, boostLeft: 5 })).toBe(true);
+    });
   });
 
   describe('sanitizeGameState', () => {

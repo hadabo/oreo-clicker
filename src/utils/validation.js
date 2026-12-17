@@ -1,4 +1,5 @@
 import { newTower, validTower } from '../modes/stack/tower'
+import { BOOST_CHARGES, BOOST_DURATION } from '../constants'
 
 export function validateGameState(state) {
   if (!state || typeof state !== 'object') {
@@ -18,6 +19,10 @@ export function validateGameState(state) {
   if (typeof state.speed !== 'number' || state.speed < 0) return false
   if (typeof state.clicks !== 'number' || state.clicks < 0) return false
   if (typeof state.ticks !== 'number' || state.ticks < 0) return false
+  const { boostCharge = 0, boostLeft = 0 } = state
+  if (!Number.isInteger(boostCharge) || boostCharge < 0 || boostCharge >= BOOST_CHARGES) return false
+  if (!Number.isInteger(boostLeft) || boostLeft < 0 || boostLeft > BOOST_DURATION) return false
+  if (boostLeft && boostCharge) return false
   
   // Validate gadgets array
   if (!Array.isArray(state.gadgets)) return false

@@ -1,6 +1,6 @@
-import { MAX_MESSAGES, OREO_CLICK_VALUE } from './constants'
+import { BOOST_CHARGES, BOOST_DURATION, MAX_MESSAGES, OREO_CLICK_VALUE } from './constants'
 import { newTower, dropLayer } from './modes/stack/tower'
-import { calculatePrestigePoints, calculatePrestigeMultiplier } from './utils/prestige'
+import { getPrestigeInfo } from './utils/prestige'
 import { applyPrestigeUpgrades } from './utils/prestigeUpgrades'
 import { calculateComboMultiplier } from './utils/combo'
 import { clearedStage, powerCharge } from './utils/stages'
@@ -8,7 +8,16 @@ import { clearedStage, powerCharge } from './utils/stages'
 export function clickValue(state) {
   return OREO_CLICK_VALUE * (state.prestige?.multiplier || 1) *
     applyPrestigeUpgrades(state, 'click') * calculateComboMultiplier(state.combo || 0) *
-    powerCharge(state.lifetimeTaps ?? state.clicks).multiplier
+    powerCharge(state.lifetimeTaps ?? state.clicks).multiplier * (state.boostLeft ? 2 : 1)
+}
+
+function advanceBoost(state, charged) {
+  if (state.boostLeft) return { boostLeft: state.boostLeft - 1 }
+  if (!charged) return {}
+  const boostCharge = (state.boostCharge ?? 0) + 1
+  return boostCharge === BOOST_CHARGES
+    ? { boostCharge: 0, boostLeft: BOOST_DURATION }
+    : { boostCharge }
 }
 
 function awardStage(state, mode, score) {
@@ -36,7 +45,12 @@ function reducer(state, action) {
     case 'DROP_LAYER': {
       if (state.mode !== 'stack' || state.tower.over) return state
       const tower = dropLayer(state.tower, action.offset)
-      const next = { ...state, tower, oreos: state.oreos + tower.reward }
+      if (tower.over) return { ...state, tower }
+      const perfect = tower.reward > tower.height
+      if (state.boostLeft) tower.reward *= 2
+      const next = {
+        ...state, ...advanceBoost(state, perfect), tower, oreos: state.oreos + tower.reward,
+      }
       return tower.best > state.tower.best ? awardStage(next, 'stack', tower.best) : next
     }
 
@@ -47,6 +61,7 @@ function reducer(state, action) {
       const lifetimeTaps = (state.lifetimeTaps ?? state.clicks) + 1
       return awardStage({
         ...state,
+        ...advanceBoost(state, powerCharge(lifetimeTaps - 1).multiplier > 1),
         lifetimeTaps,
         oreos: state.oreos + clickValue(state),
         clicks: state.clicks + 1,
@@ -96,16 +111,14 @@ function reducer(state, action) {
     }
     case 'PRESTIGE': {
       const currentPrestige = state.prestige || { level: 0, points: 0, totalEarned: 0, multiplier: 1.0 }
-      const newPrestigePoints = calculatePrestigePoints(state.oreos + currentPrestige.totalEarned)
-      const pointsGained = newPrestigePoints - currentPrestige.points
-      
-      if (pointsGained <= 0) return state
+      const { total, newPoints, nextMultiplier } = getPrestigeInfo(state)
+      if (newPoints <= 0) return state
       
       const newPrestigeState = {
         level: currentPrestige.level + 1,
-        points: newPrestigePoints,
-        totalEarned: currentPrestige.totalEarned + state.oreos,
-        multiplier: calculatePrestigeMultiplier(newPrestigePoints)
+        points: currentPrestige.points + newPoints,
+        totalEarned: total,
+        multiplier: nextMultiplier
       }
       
       // Reset to initial state but keep prestige and trophies
@@ -131,6 +144,8 @@ function reducer(state, action) {
         prestigeUpgrades: keptUpgrades,
         goldenOreosCollected: state.goldenOreosCollected || 0,
         combo: 0,
+        boostCharge: state.boostCharge ?? 0,
+        boostLeft: state.boostLeft ?? 0,
         maxCombo: state.maxCombo || 0,
         trophies: state.trophies,
         autoSaveTimeout: state.autoSaveTimeout

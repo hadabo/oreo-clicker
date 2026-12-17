@@ -1,4 +1,8 @@
 const paths = {
+  install: 'M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-5M9 18h3M18 3v8m-4-4h8',
+  play: 'M6 3l14 9-14 9Z',
+  shop: 'M4 8h16l1 13H3L4 8Zm4 2V7a4 4 0 0 1 8 0v3',
+  stats: 'M3 21h18M5 17v-6h3v6zm6 0V3h3v14zm6 0V7h3v10z',
   factory: 'M3 21V10l6 4v-4l6 4 1-11h4l1 18H3Zm3-4h2m3 0h2m3 0h2M16 7h4',
   mine: 'M2 20h20M4 20l2-13h12l2 13M4 7V4h16v3zM8 20v-6a4 4 0 0 1 8 0v6M6 10h3m6 0h3m-8 7h4',
   spaceship: 'M6 14C8 6 14 3 21 3c0 7-3 13-11 15l-4-4ZM7 11H3l4-5 5 1m1 10v4l5-4-1-5M7 17l-5 5m1-6-1 2m6 2-2 2M17 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',

@@ -4,6 +4,22 @@ This is a rules analysis and simulation, not a player survey.
 The goal is a first purchase in a few seconds, a visible reason to continue
 and a useful choice between relaxed tapping and timed play.
 
+## v2.3: shared boosts and prestige
+
+Power taps and perfect landings each add one charge to the same three-slot
+meter. Filling it doubles the next five successful actions, including combo,
+power and precision multipliers. Boosted actions do not recharge the meter.
+For example, three perfect drops pay 3 + 6 + 9 plus the first stage's 10.
+The next perfect drop pays 24. A miss keeps the boost for a retry or Classic.
+Stage bonuses, passive production and golden cookies are not doubled.
+
+Prestige points earned are `floor(sqrt(banked / 1000000))`, where banked
+means the balances surrendered in previous resets. The Progress star appears
+only if adding the current balance would increase that number. Only the difference
+is credited to the spendable wallet, and the multiplier uses all points ever
+earned. Spending the first point therefore still leaves the second threshold
+at four million cumulative Oreos.
+
 ## v2.2: endless stages
 
 The six opening targets and payouts below are unchanged. Starting at 500

@@ -3,22 +3,21 @@
 [Play on GitHub Pages](https://hadabo.github.io/oreo-clicker/)
 · [CI and deployments](https://github.com/hadabo/oreo-clicker/actions/workflows/pages.yml)
 
-## Download or install
+## Install the web app
 
-Open the [game](https://hadabo.github.io/oreo-clicker/) online and select **Download**
-(the down arrow beside Settings).
+Open the [game](https://hadabo.github.io/oreo-clicker/) online. Select **Install**
+(the phone with a plus beside Settings) for installation options and offline status.
 
-- **Install:** Choose **Install game** when offered, or use the browser's install
-  menu. In Safari on iPhone or iPad use **Share → Add to Home Screen**.
-  Open the app online first and wait for **Ready to play offline** in Download.
-- **Portable file:** Choose **Download game (.html)**. Open that file in a
-  desktop browser without a server or internet connection. It contains both
-  modes and all artwork, but not your save. Download it again to get updates.
+- **Chrome or Edge:** Choose **Install app** when offered, or use the browser menu.
+- **Safari:** On iPhone or iPad use **Share → Add to Home Screen**. On Mac use
+  **File → Add to Dock**.
 
-Use **Settings → Export** before switching copies and **Import** in the new
-copy. File storage varies by browser and can change if you move the file.
+Launch the installed app online once and check for **Ready to play offline**.
+Installation depends on browser support; the game also runs in a normal tab.
+If migrating from the old standalone file, use **Settings → Export** in the
+old game and **Import** in the web app.
 
-## Playing v2.2
+## Playing v2.3
 
 Use the mode switch above the playfield. Both modes use the same Oreo balance,
 shop, automatic production, prestige upgrades and achievements.
@@ -30,11 +29,15 @@ shop, automatic production, prestige upgrades and achievements.
 - **Stack 3D:** Select **Start stacking**. Tap the playfield or press Space with
   the drop button focused to land a sliding wafer. The movement alternates
   between two axes. Overhangs are cut away, so the next target gets smaller.
-  Aim for the gold center mark. Each layer earns its height in Oreos; a
+  The teal band tracks the remaining landing area. Aim for the gold center
+  mark. Each layer earns its height in Oreos; a
   perfect drop pays triple and repairs the moving edge. A miss
   ends the run, not your earnings. **Play again** keeps your best height.
+- **Double Oreos:** Combine three Classic power taps or Stack perfect drops.
+  The next five successful actions pay twice as much in either mode.
+  Misses cost no charges. Stage rewards and gadget production are separate.
 - **Switching:** Leaving Stack pauses the run. Select **Resume** to continue
-  from the last completed layer. Opening Settings or hiding the tab pauses
+  from the last completed layer. Opening a dialog or hiding the tab pauses
   the moving wafer. Gadget production continues while you play either mode.
 
 Both modes have endless stages. After the six opening stages, each new target
@@ -45,15 +48,20 @@ Stack slows down at the start of the next round. Each stage pays its bonus
 once per mode, even across retries and prestige.
 See the [gameplay study](docs/gameplay.md) for targets, rewards and pacing.
 
-Use **Shop**, **Progress** and **Stats** to buy gadgets, see the stage map
-and check your best stack. Settings includes four themes, sound, visual effects
+On phones the bottom bar switches between **Play**, **Shop**, **Progress**
+and **Stats**. Larger screens keep the collection alongside the game.
+A gold star on **Progress** means prestige will award new points. Confirming
+resets your balance and gadgets; spend your points in **Shop**. Buying upgrades
+does not reduce your multiplier or unlock another reset.
+Settings includes four themes, sound, visual effects
 and the auto-save interval. Reduced-motion preferences disable decorative effects;
 the timing mechanic still moves during active play.
 
 ### Saves
 
 Progress is stored in this browser, not on a server. Mode changes, drops and
-purchases save immediately; other progress saves periodically and on page exit.
+purchases save immediately; other progress saves periodically, when the app
+is backgrounded and on page exit.
 The first load also checks the original Pages save key and adds missing gadgets.
 Use **Settings → Export** before changing devices or clearing browser data.
 **Import** replaces the game state with a JSON backup. Preferences and the
@@ -73,7 +81,7 @@ commit [package-lock.json](package-lock.json) with [package.json](package.json).
 | `npm run test:coverage` | Run tests with V8 coverage in `coverage/` |
 | `npm run lint` | Run ESLint without modifying files; warnings fail the check |
 | `npm run lint:fix` | Apply available ESLint fixes |
-| `npm run build` | Generate the site, offline worker and standalone `build/oreo-clicker.html` |
+| `npm run build` | Generate the production site and offline worker in `build/` |
 | `npm run preview` | Serve an existing build at <http://localhost:4173/oreo-clicker/> |
 | `npm run check` | Run the same lint, test and production build checks as CI |
 | `npm run deploy` | Request a fresh deployment of remote `master` via an authenticated GitHub CLI |
@@ -92,9 +100,9 @@ path is set in [vite.config.js](vite.config.js). To roll back, revert the
 problematic change on `master` and let the workflow publish the new build.
 Dependabot checks npm dependencies and Actions weekly.
 
-Download and offline caching are production features. Use `npm run build`
+PWA installation and offline caching are production features. Use `npm run build`
 then `npm run preview` to test them on localhost. [The offline build](scripts/offline.js)
-bundles the portable file and adds a release-specific asset list to the
+adds a release-specific asset list to the
 [service worker](scripts/service-worker.js). The worker caches the complete
 release, including lazy panels. Close all game tabs and installed windows
 to let a waiting update activate, then reopen. Save data is separate from
