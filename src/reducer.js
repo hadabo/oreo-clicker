@@ -3,10 +3,26 @@ import { newTower, dropLayer } from './modes/stack/tower'
 import { calculatePrestigePoints, calculatePrestigeMultiplier } from './utils/prestige'
 import { applyPrestigeUpgrades } from './utils/prestigeUpgrades'
 import { calculateComboMultiplier } from './utils/combo'
+import { powerTap, STAGES } from './utils/stages'
 
 export function clickValue(state) {
   return OREO_CLICK_VALUE * (state.prestige?.multiplier || 1) *
-    applyPrestigeUpgrades(state, 'click') * calculateComboMultiplier(state.combo || 0)
+    applyPrestigeUpgrades(state, 'click') * calculateComboMultiplier(state.combo || 0) *
+    powerTap(state.lifetimeTaps ?? state.clicks)
+}
+
+function awardStage(state, mode, score) {
+  const cleared = STAGES.find(stage => stage[mode] === score)
+  if (!cleared) return state
+  const message = {
+    type: 'success', time: 2,
+    text: `${cleared.name} cleared! +${cleared.bonus} Oreos`,
+  }
+  return {
+    ...state,
+    oreos: state.oreos + cleared.bonus,
+    messages: [...getMaxMessages(state.messages || [], MAX_MESSAGES), message],
+  }
 }
 
 function reducer(state, action) {
@@ -20,19 +36,24 @@ function reducer(state, action) {
     case 'DROP_LAYER': {
       if (state.mode !== 'stack' || state.tower.over) return state
       const tower = dropLayer(state.tower, action.offset)
-      return { ...state, tower, oreos: state.oreos + tower.reward }
+      const next = { ...state, tower, oreos: state.oreos + tower.reward }
+      return tower.best > state.tower.best ? awardStage(next, 'stack', tower.best) : next
     }
 
     case 'RETRY_STACK':
       return { ...state, tower: newTower(state.tower.best) }
 
-    case 'GET_OREO':
-      return {
+    case 'GET_OREO': {
+      const lifetimeTaps = (state.lifetimeTaps ?? state.clicks) + 1
+      return awardStage({
         ...state,
+        lifetimeTaps,
         oreos: state.oreos + clickValue(state),
         clicks: state.clicks + 1,
         combo: (state.combo || 0) + 1,
-      }
+        maxCombo: Math.max(state.maxCombo || 0, (state.combo || 0) + 1),
+      }, 'classic', lifetimeTaps)
+    }
 
     case 'BUY_GADGET':
       const baseSpeed = oreosPerSecond(action.newGadgets)
@@ -91,6 +112,7 @@ function reducer(state, action) {
         loadFailed: state.loadFailed,
         mode: state.mode,
         tower: state.tower,
+        lifetimeTaps: state.lifetimeTaps ?? state.clicks,
         oreos: startingOreos,
         clicks: 0,
         gadgetsCount: 0,

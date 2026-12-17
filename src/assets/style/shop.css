@@ -44,17 +44,40 @@
   height: 44px;
   grid-row: 1 / 3;
   border-radius: 14px;
-  background: #e5edff center / 80% no-repeat;
-  font-size: 25px;
+  background: #e5edff;
+  color: #172137;
+  overflow: hidden;
 }
-.icon-pointer { background-image: url('../images/pointer.svg'); background-color: #ece4ff; }
-.icon-grandma { background-image: url('../images/grandma.svg'); background-size: 155%; background-color: #fff2c2; }
-.icon-farm { background-image: url('../images/farm.svg'); background-color: #dcf9ec; }
-.icon-factory::before { content: '🏭'; }
-.icon-mine::before { content: '⛏️'; }
-.icon-spaceship::before { content: '🚀'; }
-.icon-laboratory::before { content: '🧪'; }
-.icon-portal::before { content: '🌀'; }
+.panel i .line-icon { width: 30px; height: 30px; stroke-width: .95; }
+.panel i .original { width: 36px; height: 36px; }
+.tile-pointer, .tile-portal { background: #ece4ff; }
+.tile-grandma, .tile-factory { background: #fff2c2; }
+.tile-farm, .tile-laboratory { background: #dcf9ec; }
+.tile-spaceship { background: #ffe4eb; }
+.stage-map { padding: 0; list-style: none; }
+.stage-map li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 15px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--muted);
+}
+.stage-map li[aria-current] { background: #e0eaff; color: #113c9f; }
+.stage-map li > span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid var(--line);
+}
+.stage-map li[aria-current] > span { background: #144cca; color: white; }
+.stage-map li > div { flex: 1; }
+.stage-map small { display: block; }
 .gadget-name { text-transform: capitalize; }
 .gadgets-count { display: inline-block; color: var(--muted); font-size: 13px; animation: pop 220ms; }
 .panel small, .progress-description { color: var(--muted); font-size: 13px; font-weight: 550; }
@@ -78,7 +101,8 @@
 .progress-stats { margin-left: auto; font-size: 14px; }
 .progress-bar { overflow: hidden; height: 9px; border-radius: 10px; background: #dae5f9; margin: 12px 0; }
 .progress-bar-fill { height: 100%; background: #144cca; transition: width 250ms; }
-.confetti-container { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.trophies-center { position: relative; }
+.confetti-container { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .confetti-piece { position: absolute; top: -14px; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
 

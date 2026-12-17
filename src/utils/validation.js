@@ -50,6 +50,7 @@ export function sanitizeGameState(state, fallback) {
     oreos: state.oreos,
     speed: Math.max(0, state.speed || 0),
     clicks: Math.max(0, Math.floor(state.clicks) || 0),
+    lifetimeTaps: Math.max(Math.floor(state.clicks), Number.isSafeInteger(state.lifetimeTaps) ? state.lifetimeTaps : 0),
     ticks: Math.max(0, Math.floor(state.ticks) || 0),
     gadgets: state.gadgets.map(gadget => ({
       ...gadget,

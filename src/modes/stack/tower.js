@@ -1,3 +1,5 @@
+import { STAGES, stageIndex } from '../../utils/stages.js'
+
 const BASE = { x: 0, y: 0, width: 100, depth: 100 }
 const VISIBLE_LAYERS = 7
 
@@ -16,11 +18,15 @@ export function validTower(tower) {
       layer.x + layer.width <= BASE.width && layer.y + layer.depth <= BASE.depth)
 }
 
+export function crossingTime(height) {
+  return STAGES[stageIndex('stack', height)]?.crossing ?? 780
+}
+
 export function sweep(tower, milliseconds) {
   const top = tower.layers[tower.layers.length - 1]
   const size = tower.height % 2 ? top.depth : top.width
   const range = Math.max(32, size + 12)
-  const crossing = Math.max(680, 1900 - tower.height * 65)
+  const crossing = crossingTime(tower.height)
   // A triangle wave gives constant speed in both directions.
   return Math.round(range * (1 - 2 * Math.abs((milliseconds / crossing) % 2 - 1)))
 }
@@ -33,10 +39,15 @@ export function dropLayer(tower, offset) {
   if (distance >= top[size]) return { ...tower, over: true, reward: 0 }
 
   const perfect = distance <= 5
-  const layer = perfect ? top : {
+  const layer = perfect ? { ...top } : {
     ...top,
     [axis]: top[axis] + Math.max(0, offset),
     [size]: top[size] - distance,
+  }
+  // A precise landing grows a little of the lost edge back, within the base.
+  if (perfect) {
+    layer[size] = Math.min(100, top[size] + 6)
+    layer[axis] = Math.max(0, Math.min(top[axis] - 3, 100 - layer[size]))
   }
   const height = tower.height + 1
   return {

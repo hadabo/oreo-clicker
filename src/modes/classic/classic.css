@@ -1,14 +1,14 @@
 .classic {
   display: grid;
   justify-items: center;
-  gap: 15px;
+  gap: 10px;
   width: 100%;
   animation: rise 220ms ease-out;
 }
 
 .big-biscuit {
   position: relative;
-  width: min(70%, 43svh, 390px);
+  width: min(68%, 38svh, 380px);
   padding: 0;
   margin: 24px 0;
   aspect-ratio: 1;
@@ -26,6 +26,15 @@
   border: 1px solid #ffffff4a;
   box-shadow: 0 0 0 16px #ffffff0c, 0 0 0 40px #ffffff08;
 }
+.big-biscuit::before {
+  border: 0;
+  background: conic-gradient(#ffdf83 var(--charge), #ffffff3d var(--charge));
+  mask: radial-gradient(closest-side, transparent calc(100% - 5px), black calc(100% - 4px));
+}
+.charged .oreo-biscuit { filter: drop-shadow(0 0 20px #ffe779); }
+.classic-hud { text-align: center; }
+.charge-info { margin-top: 8px; font-size: 14px; font-weight: 700; color: #ffedb6; text-shadow: 0 1px 3px #0c164e; }
+.charge-info .line-icon { width: 16px; margin-right: 4px; }
 
 .big-biscuit::after {
   inset: -12%;
@@ -60,6 +69,6 @@
 }
 
 @media (max-width: 760px) {
-  .big-biscuit { width: min(58%, 30svh, 260px); margin: 16px 0; }
+  .big-biscuit { width: min(58%, 26svh, 250px); margin: 16px 0; }
   .classic { gap: 6px; }
 }

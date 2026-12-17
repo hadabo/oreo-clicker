@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { ACHIEVEMENTS } from '../utils/achievements'
 import Confetti from './Confetti'
+import Icon from './Icon'
 import { useSettings } from '../context/SettingsContext'
 
 export default function Trophies({ state, unlockedAchievements = [] }) {
@@ -35,7 +36,7 @@ export default function Trophies({ state, unlockedAchievements = [] }) {
           <li className="trophy-item" key={trophy.id}>
             <div className="trophy-display">
               <i className={`trophy-icon trophy-${trophy.id}`}>
-                {trophy.icon}
+                <Icon name={trophy.icon} />
               </i>
               <span className="trophy-name">{trophy.name}</span>
               <div className="trophy-desc">

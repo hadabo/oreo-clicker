@@ -2,12 +2,15 @@ import React, { useRef, useState } from 'react'
 import biscuit from '../../assets/images/oreo.png'
 import { useSettings } from '../../context/SettingsContext'
 import { calculateComboMultiplier } from '../../utils/combo'
+import { powerTap } from '../../utils/stages'
+import Icon from '../../components/Icon'
 import './classic.css'
 
-export default function Classic({ combo, value, onClick }) {
+export default function Classic({ combo, taps, value, onClick }) {
   const { settings } = useSettings()
   const [bursts, setBursts] = useState([])
   const sequence = useRef(0)
+  const power = powerTap(taps)
 
   const tap = event => {
     onClick()
@@ -24,7 +27,8 @@ export default function Classic({ combo, value, onClick }) {
 
   return (
     <div className="classic">
-      <button className="big-biscuit" onClick={tap} aria-label="Click to earn Oreo cookies">
+      <button className={`big-biscuit ${power > 1 ? 'charged' : ''}`} onClick={tap}
+        style={{ '--charge': `${(taps % 20) * 5}%` }} aria-label="Click to earn Oreo cookies">
         <img src={biscuit} className="oreo-biscuit" alt="" draggable="false" />
         {bursts.map(({ id, left, top, value }) => (
           <span className="burst" key={id} aria-hidden="true" style={{ left, top }}
@@ -33,10 +37,16 @@ export default function Classic({ combo, value, onClick }) {
           </span>
         ))}
       </button>
-      <div className="classic-hint">
-        {combo >= 2 ? (
-          <span className="combo" key={combo}>{combo} hit combo · ×{calculateComboMultiplier(combo)}</span>
-        ) : 'Tap the cookie to earn Oreos'}
+      <div className="classic-hud">
+        <div className="classic-hint">
+          {combo >= 2 ? (
+            <span className="combo" key={combo}><Icon name="flame" /> {combo} hit combo · ×{calculateComboMultiplier(combo)}</span>
+          ) : 'Tap the cookie to earn Oreos'}
+        </div>
+        <div className="charge-info">
+          <Icon name="bolt" />
+          {power > 1 ? `Power tap ready · ×${power}` : `Power tap in ${20 - taps % 20}`}
+        </div>
       </div>
     </div>
   )

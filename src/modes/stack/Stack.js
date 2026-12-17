@@ -26,6 +26,7 @@ export default function Stack({ tower, onDrop, onRetry, settingsOpen }) {
   const [running, setRunning] = useState(false)
   const [paused, setPaused] = useState(false)
   const slider = useRef(null)
+  const marker = useRef(null)
   const elapsed = useRef(0)
   const offset = useRef(0)
   const previous = useRef(tower)
@@ -62,6 +63,7 @@ export default function Stack({ tower, onDrop, onRetry, settingsOpen }) {
       last = now
       offset.current = sweep(tower, elapsed.current)
       slider.current.style.transform = `translate${height % 2 ? 'Y' : 'X'}(${offset.current}em)`
+      marker.current.style.transform = `translateX(${offset.current * 0.86}px)`
       if (running) frame = requestAnimationFrame(move)
     }
     move(last)
@@ -95,13 +97,14 @@ export default function Stack({ tower, onDrop, onRetry, settingsOpen }) {
             )}
           </span>
         </span>
+        {!over && <span className="aim" aria-hidden="true"><span ref={marker} /></span>}
         <span className="stack-result" key={`${height}-${over}`} aria-live="polite">
           {over ? `Missed! ${height} stacked` : running && reward > 0 &&
             `${reward > height ? 'Perfect! ' : ''}+${reward} ${reward === 1 ? 'Oreo' : 'Oreos'}`}
         </span>
         <span className="stack-action">{label}</span>
       </button>
-      <p id="stack-help">Tap or press Space to line up the wafers. Perfect drops earn 3×.</p>
+      <p id="stack-help">Tap or press Space at center. Perfect drops repair the edge and pay 3×.</p>
     </div>
   )
 }

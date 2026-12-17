@@ -4,6 +4,8 @@ import Notifications from './components/Notifications'
 import ErrorBoundary from './components/ErrorBoundary'
 import Settings from './components/Settings'
 import ProgressIndicator from './components/ProgressIndicator'
+import { StageMeter, StageMap } from './components/Stages'
+import Icon from './components/Icon'
 import PrestigeButton from './components/PrestigeButton'
 import PrestigeShop from './components/PrestigeShop'
 import GoldenOreo from './components/GoldenOreo'
@@ -63,16 +65,11 @@ function Oreo() {
         <Header />
         <div className="switch modes" role="group" aria-label="Game mode">
           <button aria-pressed={mode === 'classic'} onClick={() => selectMode('classic')}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M9 8h.1M15 11h.1M10 15h.1" strokeWidth="3" />
-            </svg>
+            <Icon name="cookie" />
             Classic
           </button>
           <button aria-pressed={mode === 'stack'} onClick={() => selectMode('stack')}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5" />
-            </svg>
+            <Icon name="stack" />
             Stack 3D
           </button>
         </div>
@@ -80,14 +77,15 @@ function Oreo() {
       </header>
       {saveError && <div role="alert">{saveError}</div>}
       <main className="oreo-bg">
-        <section className="playfield" aria-label="Play">
+        <section className={`playfield play-${mode}`} aria-label="Play">
+          <StageMeter state={state} />
           <div className="balance">
             <div className="oreos-counter">{formatNumber(balance)} {balance === 1 ? 'Oreo' : 'Oreos'}</div>
             <div className="oreo-speed">{formatSpeed(speed)} per second</div>
           </div>
           <ErrorBoundary key={mode}>
             {mode === 'classic' ? (
-              <Classic combo={combo} value={clickValue(state)} onClick={() => {
+              <Classic combo={combo} taps={state.lifetimeTaps ?? state.clicks} value={clickValue(state)} onClick={() => {
                 actions.getOreo()
                 playSound('click')
               }} />
@@ -121,7 +119,8 @@ function Oreo() {
               )}
               {panel === 'Progress' && (
                 <>
-                  <h2>Next milestone</h2>
+                  <StageMap state={state} />
+                  <h2>Next trophy</h2>
                   <ProgressIndicator state={state} unlockedAchievements={unlockedAchievements} />
                   <LazyTrophies unlockedAchievements={unlockedAchievements} />
                 </>

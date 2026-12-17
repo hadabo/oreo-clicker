@@ -15,15 +15,17 @@ button {
 }
 button:disabled { cursor: default; }
 button:focus-visible, input:focus-visible { outline: 3px solid #f7a21a; outline-offset: 2px; }
-button svg {
+.line-icon {
   width: 21px;
   height: 21px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  vertical-align: middle;
+  flex-shrink: 0;
 }
+.original { display: inline-block; background: center / contain no-repeat; }
+.icon-pointer { background-image: url('../images/pointer.svg'); background-size: 138%; }
+.icon-grandma { background-image: url('../images/grandma.svg'); background-size: 164%; clip-path: inset(0 12%); }
+.icon-farm { background-image: url('../images/farm.svg'); }
+.settings-panel .line-icon { margin-right: 5px; }
 h2, h3, h4, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 i { font-style: normal; }
@@ -101,21 +103,49 @@ i { font-style: normal; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 2.5svh, 30px);
+  gap: clamp(10px, 1.8svh, 24px);
   min-height: max(600px, calc(100svh - 116px));
   background:
-    radial-gradient(circle, #ffffff15 1px, transparent 1.5px) center / 22px 22px,
-    radial-gradient(ellipse at center, var(--color-primary), transparent 68%),
+    radial-gradient(circle, #ffffff1c 1px, transparent 1.5px) center / 26px 26px,
+    radial-gradient(ellipse at 50% 56%, var(--color-primary), transparent 60%),
     linear-gradient(140deg, var(--color-secondary), var(--color-background) 130%);
   border: 1px solid #ffffff26;
-  padding: 24px 0;
+  padding: 18px 0;
   overflow: hidden;
+  box-shadow: inset 0 1px 0 #ffffff25, 0 12px 36px #0002;
 }
 
+.stage-meter {
+  width: min(90%, 420px);
+  background: #06163969;
+  border: 1px solid #ffffff30;
+  padding: 10px 16px;
+  border-radius: 17px;
+  font-size: 14px;
+  animation: rise 250ms ease-out;
+}
+.stage-title, .stage-track { display: flex; align-items: center; gap: 8px; }
+.stage-title span { margin-left: auto; color: #ffea9c; font-weight: 750; }
+.stage-title .line-icon { color: #ffdf83; }
+.stage-track { font-size: 12px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.stage-track progress {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  background: #ffffff32;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.stage-track progress::-webkit-progress-bar { background: transparent; }
+.stage-track progress::-webkit-progress-value { background: #ffdd78; transition: width 140ms; }
+.stage-track progress::-moz-progress-bar { background: #ffdd78; }
 .balance { text-align: center; }
 .oreos-counter {
   font-weight: 900;
-  font-size: clamp(40px, 5vw, 72px);
+  font-size: clamp(36px, 4.4vw, 62px);
   line-height: 1.16;
   letter-spacing: -.055em;
   text-shadow: 0 4px 0 #00114f52;
@@ -130,6 +160,7 @@ i { font-style: normal; }
   background: #041b50a6;
 }
 .oreo-speed::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #76ffd0; margin-right: 8px; }
+.play-stack .oreo-speed { padding-block: 4px; margin-top: 4px; }
 
 .notifications-center {
   position: fixed;
@@ -184,6 +215,10 @@ i { font-style: normal; }
   .oreo-bg { grid-template-columns: 1fr; }
   .playfield, .shop-container { border-radius: 22px; }
   .playfield { min-height: 0; padding: 20px 0; gap: 8px; }
+  .stage-meter { width: 94%; padding: 9px 12px; font-size: 13px; }
+  .stage-title { gap: 5px; }
+  .stage-title span { font-size: 12px; }
+  .stage-title .line-icon { width: 16px; }
   .oreo-speed, .classic-hint { font-size: 13px; margin-top: 6px; }
 }
 

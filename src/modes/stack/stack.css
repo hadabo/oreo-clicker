@@ -1,4 +1,4 @@
-.stack { width: 100%; text-align: center; }
+.stack { width: 100%; text-align: center; animation: rise 240ms; }
 
 .stack-score {
   display: flex;
@@ -25,9 +25,10 @@
 .stage {
   position: relative;
   width: 100%;
-  height: clamp(220px, 39svh, 390px);
+  height: clamp(204px, 33svh, 365px);
   container-type: size;
   overflow: hidden;
+  background: radial-gradient(ellipse 24% 9% at 50% 84%, #07265963, transparent);
 }
 
 /* One em is a world unit. The slider travels on the same axes as the cuts. */
@@ -42,7 +43,10 @@
 .world, .wafer, .slider { transform-style: preserve-3d; }
 .wafer, .slider, .wafer span { position: absolute; }
 .wafer { --cream: #fcf5e8; }
-.slider .wafer { --cream: #62faff; }
+.slider .wafer { --cream: #82ffec; }
+.world > .wafer:nth-last-child(2) .wafer-face {
+  box-shadow: inset 0 0 0 1.5em #ffdf83, inset 0 0 0 4em #3a2630;
+}
 
 .wafer-face {
   inset: 0;
@@ -92,6 +96,24 @@
 
 .stack-play:active .stack-action { transform: translateY(3px); }
 
+.aim {
+  position: relative;
+  width: 202px;
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #06183980 47.7%, #ffdf83 47.7% 52.3%, #06183980 52.3%);
+  margin: 4px 0 10px;
+}
+.aim span {
+  position: absolute;
+  top: -4px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 16px;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 0 6px #09153480;
+}
 .stack-result {
   min-height: 26px;
   color: #ffedb6;
@@ -107,5 +129,7 @@
 }
 
 @media (max-width: 760px) {
-  .stage { height: clamp(185px, 29svh, 280px); }
+  .stage { height: clamp(164px, 26svh, 260px); }
+  .stack-score { min-height: 38px; }
+  #stack-help { font-size: 13px; }
 }

@@ -2,24 +2,32 @@
 
 [Play on GitHub Pages](https://hadabo.github.io/oreo-clicker/)
 
-## Playing v2
+## Playing v2.1
 
 Use the mode switch above the playfield. Both modes use the same Oreo balance,
 shop, automatic production, prestige upgrades and achievements.
 
 - **Classic:** Tap the cookie, or focus it and press Space or Enter. Keep tapping
-  to build a combo. Spend Oreos on gadgets to earn more every second.
+  to build a combo. The gold ring charges a power tap every 20 taps. Its
+  multiplier increases as you clear stages. Spend Oreos on gadgets to earn
+  more every second.
 - **Stack 3D:** Select **Start stacking**. Tap the playfield or press Space with
   the drop button focused to land a sliding wafer. The movement alternates
   between two axes. Overhangs are cut away, so the next target gets smaller.
-  Each layer earns its height in Oreos; a perfect drop pays triple. A miss
+  Aim for the gold center mark. Each layer earns its height in Oreos; a
+  perfect drop pays triple and repairs the moving edge. A miss
   ends the run, not your earnings. **Play again** keeps your best height.
 - **Switching:** Leaving Stack pauses the run. Select **Resume** to continue
   from the last completed layer. Opening Settings or hiding the tab pauses
   the moving wafer. Gadget production continues while you play either mode.
 
-Use **Shop**, **Progress** and **Stats** to buy gadgets, check the next milestone
-and see your best stack. Settings includes four themes, sound, visual effects
+Each mode has six stages. Classic counts lifetime taps; Stack requires a single
+run and speeds up after each stage. Each stage pays its bonus once per mode,
+even across retries and prestige. Play continues after the final stage.
+See the [gameplay study](docs/gameplay.md) for targets, rewards and pacing.
+
+Use **Shop**, **Progress** and **Stats** to buy gadgets, see the stage map
+and check your best stack. Settings includes four themes, sound, visual effects
 and the auto-save interval. Reduced-motion preferences disable decorative effects;
 the timing mechanic still moves during active play.
 

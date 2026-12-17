@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react'
 import { useSettings } from '../context/SettingsContext'
 import { useTheme } from '../context/ThemeContext'
 import { exportSave, importSave } from '../utils/saveManager'
+import Icon from './Icon'
 import '../assets/style/settings.css'
 
 function Settings({ state, onImportSave, onOpenChange }) {
@@ -49,15 +50,12 @@ function Settings({ state, onImportSave, onOpenChange }) {
         aria-label="Open settings"
         title="Settings"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 7h4m6 0h8M3 17h9m6 0h3" />
-          <circle cx="10" cy="7" r="3" /><circle cx="15" cy="17" r="3" />
-        </svg>
+        <Icon name="settings" />
       </button>
     <dialog ref={dialog} className="settings-panel" aria-label="Game Settings"
       onClose={() => onOpenChange(false)}>
       <div className="settings-header">
-        <h3>⚙️ Settings</h3>
+        <h3><Icon name="settings" /> Settings</h3>
         <button 
           className="settings-close"
           onClick={() => dialog.current.close()}
@@ -70,7 +68,7 @@ function Settings({ state, onImportSave, onOpenChange }) {
       <div className="settings-content">
         {/* Theme Selector */}
         <div className="settings-section">
-          <h4>🎨 Appearance</h4>
+          <h4><Icon name="palette" /> Appearance</h4>
           <div className="theme-options">
             {Object.entries(themes).map(([key, theme]) => (
               <button
@@ -105,11 +103,11 @@ function Settings({ state, onImportSave, onOpenChange }) {
 
         {/* Game Settings */}
         <div className="settings-section">
-          <h4>🎮 Gameplay</h4>
+          <h4><Icon name="cookie" /> Gameplay</h4>
           
           <div className="toggle-option">
             <label htmlFor="sound-toggle">
-              <span className="toggle-icon">🔊</span>
+              <Icon name="sound" />
               <span className="toggle-label">Sound Effects</span>
             </label>
             <button
@@ -126,7 +124,7 @@ function Settings({ state, onImportSave, onOpenChange }) {
 
           <div className="toggle-option">
             <label htmlFor="animation-toggle">
-              <span className="toggle-icon">✨</span>
+              <Icon name="spark" />
               <span className="toggle-label">Visual Effects</span>
             </label>
             <button
@@ -143,7 +141,7 @@ function Settings({ state, onImportSave, onOpenChange }) {
 
           <div className="settings-input-group">
             <label htmlFor="autosave-interval">
-              <span className="toggle-icon">💾</span>
+              <Icon name="clock" />
               <span className="toggle-label">Auto-save (seconds)</span>
             </label>
             <input
@@ -165,14 +163,14 @@ function Settings({ state, onImportSave, onOpenChange }) {
 
         {/* Save Management */}
         <div className="settings-section">
-          <h4>💾 Save Management</h4>
+          <h4><Icon name="save" /> Save Management</h4>
           <div className="button-group">
             <button className="settings-button export" onClick={handleExportSave}>
-              <span>📥</span> Export
+              <Icon name="export" /> Export
             </button>
             
             <button className="settings-button import" onClick={() => fileInputRef.current?.click()}>
-              <span>📤</span> Import
+              <Icon name="import" /> Import
             </button>
             
             <input
@@ -190,7 +188,7 @@ function Settings({ state, onImportSave, onOpenChange }) {
         {/* Reset */}
         <div className="settings-section">
           <button className="settings-button reset" onClick={resetSettings}>
-            🔄 Reset Settings
+            <Icon name="reset" /> Reset Settings
           </button>
         </div>
       </div>

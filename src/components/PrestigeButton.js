@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import Icon from './Icon'
 import { getPrestigeInfo } from '../utils/prestige'
 
 function PrestigeButton({ state, onPrestige }) {
@@ -20,19 +21,19 @@ function PrestigeButton({ state, onPrestige }) {
     return (
       <div className="prestige-confirm">
         <div className="prestige-confirm-content">
-          <h3>⭐ Prestige Confirmation</h3>
+          <h3><Icon name="star" /> Prestige Confirmation</h3>
           <p className="prestige-warning">
             You will reset your Oreos and gadgets, but gain:
           </p>
           <div className="prestige-rewards">
             <div className="prestige-reward">
-              <span className="reward-icon">🌟</span>
+              <Icon name="spark" />
               <span className="reward-text">
                 +{prestigeInfo.newPoints} Prestige Point{prestigeInfo.newPoints !== 1 ? 's' : ''}
               </span>
             </div>
             <div className="prestige-reward">
-              <span className="reward-icon">📈</span>
+              <Icon name="bolt" />
               <span className="reward-text">
                 {prestigeInfo.currentMultiplier.toFixed(1)}x → {prestigeInfo.nextMultiplier.toFixed(1)}x Multiplier
               </span>
@@ -43,7 +44,7 @@ function PrestigeButton({ state, onPrestige }) {
               Cancel
             </button>
             <button className="prestige-accept" onClick={handlePrestige}>
-              ⭐ Prestige!
+              <Icon name="star" /> Prestige!
             </button>
           </div>
         </div>
@@ -54,7 +55,7 @@ function PrestigeButton({ state, onPrestige }) {
   return (
     <div className="prestige-button-container">
       <button className="prestige-button" onClick={() => setShowConfirm(true)}>
-        <div className="prestige-icon">⭐</div>
+        <Icon name="star" />
         <div className="prestige-info">
           <div className="prestige-title">Prestige Available!</div>
           <div className="prestige-details">

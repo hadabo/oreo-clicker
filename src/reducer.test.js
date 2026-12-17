@@ -22,6 +22,17 @@ describe('Game Reducer', () => {
     expect(newState.clicks).toBe(1);
   });
 
+  test('prestige resets the bank but preserves Classic stage progress', () => {
+    const reset = reducer({ ...initialState, clicks: 35, oreos: 1000000 }, {
+      type: 'PRESTIGE', payload: { initialGadgets: initialState.gadgets }
+    });
+    expect(reset.clicks).toBe(0);
+    expect(reset.lifetimeTaps).toBe(35);
+    const next = reducer(reset, { type: 'GET_OREO' });
+    expect(next.lifetimeTaps).toBe(36);
+    expect(next.oreos).toBeCloseTo(1.1);
+  });
+
   test('BUY_GADGET action updates state correctly', () => {
     const stateWithOreos = { ...initialState, oreos: 20 };
     const newGadgets = [

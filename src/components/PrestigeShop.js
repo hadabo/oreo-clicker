@@ -1,4 +1,5 @@
 import React from 'react'
+import Icon from './Icon'
 
 const PRESTIGE_UPGRADES = [
   {
@@ -7,7 +8,7 @@ const PRESTIGE_UPGRADES = [
     description: 'Double your click power',
     cost: 1,
     effect: { type: 'click_multiplier', value: 2 },
-    icon: '👆'
+    icon: 'pointer'
   },
   {
     id: 'click_power_2',
@@ -16,7 +17,7 @@ const PRESTIGE_UPGRADES = [
     cost: 3,
     effect: { type: 'click_multiplier', value: 5 },
     requires: 'click_power_1',
-    icon: '✨'
+    icon: 'spark'
   },
   {
     id: 'production_1',
@@ -24,7 +25,7 @@ const PRESTIGE_UPGRADES = [
     description: '+25% production speed',
     cost: 2,
     effect: { type: 'production_boost', value: 1.25 },
-    icon: '⚡'
+    icon: 'bolt'
   },
   {
     id: 'production_2',
@@ -33,7 +34,7 @@ const PRESTIGE_UPGRADES = [
     cost: 5,
     effect: { type: 'production_boost', value: 1.5 },
     requires: 'production_1',
-    icon: '🚀'
+    icon: 'spaceship'
   },
   {
     id: 'starting_boost',
@@ -41,7 +42,7 @@ const PRESTIGE_UPGRADES = [
     description: 'Start with 1000 Oreos after prestige',
     cost: 2,
     effect: { type: 'starting_oreos', value: 1000 },
-    icon: '🎁'
+    icon: 'gift'
   },
   {
     id: 'golden_luck',
@@ -49,7 +50,7 @@ const PRESTIGE_UPGRADES = [
     description: 'Golden Oreos appear 2x more often',
     cost: 4,
     effect: { type: 'golden_spawn_rate', value: 2 },
-    icon: '🌟'
+    icon: 'star'
   }
 ]
 
@@ -68,7 +69,7 @@ function PrestigeShop({ prestige, prestigeUpgrades = [], onPurchase }) {
   return (
     <div>
       <h2 className="oreo-font">
-        ⭐ Prestige Shop ({prestige.points} {prestige.points !== 1 ? 'Points' : 'Point'})
+        <Icon name="star" /> Prestige Shop ({prestige.points} {prestige.points !== 1 ? 'Points' : 'Point'})
       </h2>
       <ul className="prestige-upgrades-list">
         {PRESTIGE_UPGRADES.map(upgrade => {
@@ -85,18 +86,18 @@ function PrestigeShop({ prestige, prestigeUpgrades = [], onPurchase }) {
                 aria-label={`${upgrade.name}: ${upgrade.description}. Cost: ${upgrade.cost} point${upgrade.cost !== 1 ? 's' : ''}. ${owned ? 'Already owned' : ''}`}
               >
                 <i className={`prestige-upgrade-icon upgrade-${upgrade.id}`}>
-                  {upgrade.icon}
+                  <Icon name={upgrade.icon} />
                 </i>
                 <span className="upgrade-name">{upgrade.name}</span>
                 <span className="upgrade-cost">
-                  {owned ? '✓ Owned' : `${upgrade.cost} point${upgrade.cost !== 1 ? 's' : ''}`}
+                  {owned ? 'Owned' : `${upgrade.cost} point${upgrade.cost !== 1 ? 's' : ''}`}
                 </span>
                 <div className="upgrade-desc">
                   <small>{upgrade.description}</small>
                 </div>
                 {locked && upgrade.requires && (
                   <div className="upgrade-locked-msg">
-                    <small>🔒 Requires: {PRESTIGE_UPGRADES.find(u => u.id === upgrade.requires)?.name}</small>
+                    <small><Icon name="lock" /> Requires: {PRESTIGE_UPGRADES.find(u => u.id === upgrade.requires)?.name}</small>
                   </div>
                 )}
               </button>

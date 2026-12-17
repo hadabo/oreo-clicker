@@ -1,4 +1,4 @@
-import { dropLayer, newTower, sweep, validTower } from './tower'
+import { crossingTime, dropLayer, newTower, sweep, validTower } from './tower'
 import reducer from '../../reducer'
 
 test('drops cut only the overhang and alternate the movement axis', () => {
@@ -31,4 +31,24 @@ test('a long run bounds saved geometry and rejects malformed layers', () => {
   expect(tower.layers).toHaveLength(7)
   expect(validTower(tower)).toBe(true)
   expect(validTower({ ...tower, layers: [] })).toBe(false)
+})
+
+test('a perfect hit repairs the moving edge without growing beyond the base', () => {
+  const trimmed = dropLayer(dropLayer(newTower(), 25), -15)
+  const repaired = dropLayer(trimmed, 5)
+  expect(repaired.layers[3]).toEqual({ x: 19, y: 0, width: 81, depth: 85 })
+  expect(repaired.reward).toBe(9)
+  expect(validTower(repaired)).toBe(true)
+})
+
+test('the first stage speeds up the sweep, but a replay cannot claim its bonus twice', () => {
+  const climb = state => [1, 2, 3].reduce(prev =>
+    reducer(prev, { type: 'DROP_LAYER', offset: 0 }), state)
+  const first = climb({ mode: 'stack', tower: newTower(), oreos: 0, messages: [] })
+  expect(first.oreos).toBe(28)
+  expect(crossingTime(first.tower.height)).toBeLessThan(crossingTime(2))
+  const missed = reducer(first, { type: 'DROP_LAYER', offset: 101 })
+  const second = climb(reducer(missed, { type: 'RETRY_STACK' }))
+  expect(second.oreos).toBe(46)
+  expect(second.messages).toHaveLength(1)
 })

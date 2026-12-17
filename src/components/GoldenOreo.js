@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import Icon from './Icon'
 import { getGoldenSpawnMultiplier } from '../utils/prestigeUpgrades'
 
 const BASE_SPAWN_INTERVAL = 120000 // 2 minutes
@@ -64,7 +65,7 @@ function GoldenOreo({ state, onCollect }) {
       }}
       aria-label={`Golden Oreo! Click for ${bonusMultiplier}x bonus`}
     >
-      <div className="golden-oreo-icon">🥇</div>
+      <div className="golden-oreo-icon"><Icon name="cookie" /></div>
       <div className="golden-oreo-multiplier">×{bonusMultiplier}</div>
     </div>
   )
