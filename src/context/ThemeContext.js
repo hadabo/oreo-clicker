@@ -5,9 +5,9 @@ const ThemeContext = createContext(null)
 const THEMES = {
   classic: {
     name: 'Classic',
-    primary: '#01ffff',
-    secondary: '#011ca7',
-    background: '#282c34',
+    primary: '#3bcaff',
+    secondary: '#1037a3',
+    background: '#0a1939',
     text: '#ffffff',
     accent: '#0068b5',
   },

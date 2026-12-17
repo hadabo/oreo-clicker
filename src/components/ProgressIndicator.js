@@ -49,7 +49,7 @@ function ProgressIndicator({ state, unlockedAchievements = [] }) {
         <span className="progress-icon">{nextAchievement.icon}</span>
         <span className="progress-name">{nextAchievement.name}</span>
         <span className="progress-stats">
-          {formatNumber(current)} / {formatNumber(target)}
+          {formatNumber(Math.floor(current))} / {formatNumber(target)}
         </span>
       </div>
       <div className="progress-bar">

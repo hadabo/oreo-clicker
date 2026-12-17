@@ -1,9 +1,5 @@
-import React, { useEffect } from 'react'
-// Import core components directly
+import React, { useEffect, useState } from 'react'
 import Header from './components/Header'
-import OreoBiscuit from './components/OreoBiscuit'
-import Counter from './components/Counter'
-import Speed from './components/Speed'
 import Notifications from './components/Notifications'
 import ErrorBoundary from './components/ErrorBoundary'
 import Settings from './components/Settings'
@@ -11,211 +7,137 @@ import ProgressIndicator from './components/ProgressIndicator'
 import PrestigeButton from './components/PrestigeButton'
 import PrestigeShop from './components/PrestigeShop'
 import GoldenOreo from './components/GoldenOreo'
-import ComboIndicator from './components/ComboIndicator'
-import SectionHeader from './components/SectionHeader'
-
-// Import lazy-loaded components
 import { LazyGadgetsList, LazyTrophies, LazyStats } from './components/LazyLoadedComponents'
-
-// Import hooks
-import { useGameState, useTimer, useAnnouncement, useAchievements, useSound } from './hooks'
-import { useSettings } from './context/SettingsContext'
-
-import crepto from './helpers/crypto'
+import Classic from './modes/classic/Classic'
+import Stack from './modes/stack/Stack'
+import { useGameState, useAnnouncement, useAchievements, useSound, useSettings } from './hooks'
 import initialState from './initialState.json'
-import { STORAGE_KEY } from './constants'
-import { sanitizeGameState } from './utils/validation'
+import { clickValue } from './reducer'
+import { formatNumber, formatSpeed } from './utils/formatNumber'
 import './assets/style/game.css'
-import './assets/style/accessibility.css'
-
-function getProgress() {
-  if (window.localStorage.getItem(STORAGE_KEY)) {
-    const encryptedProgress = window.localStorage.getItem(STORAGE_KEY)
-
-    try {
-      const decryptedData = crepto('decrypt', encryptedProgress)
-      return sanitizeGameState(decryptedData, initialState)
-    } catch (error) {
-      console.error('Failed to load save data:', error)
-      return initialState
-    }
-  }
-
-  return null
-}
+import './assets/style/shop.css'
 
 function Oreo() {
-  const { state, actions } = useGameState(getProgress() || initialState)
-  const { oreos, speed, gadgets, messages, ticks } = state
+  const { state, actions, saveError } = useGameState()
+  const { oreos, speed, gadgets, messages, mode, combo, tower } = state
   const { settings } = useSettings()
-
-  const { initializeTimer, startAutomation } = useTimer(actions.tick)
-  const announce = useAnnouncement()
-  const achievements = useAchievements(state, () => playSound('achievement'))
   const { playSound } = useSound()
+  const announce = useAnnouncement()
+  const { unlockedAchievements } = useAchievements(state, () => playSound('achievement'))
+  const [panel, setPanel] = useState('Shop')
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const balance = Math.floor(oreos)
+
+  const selectMode = mode => {
+    actions.setMode(mode)
+    if (window.scrollY > 0) window.scrollTo(0, 0)
+  }
 
   useEffect(() => {
-    initializeTimer(ticks)
-  }, [initializeTimer, ticks])
-
-  // Announce score milestones
-  useEffect(() => {
-    if (oreos > 0) {
-      if (oreos === 1) {
-        announce('You earned your first Oreo!')
-      } else if (oreos % 100 === 0) {
-        announce(`You now have ${oreos} Oreos!`)
-      }
-    }
+    if (oreos === 1) announce('You earned your first Oreo!')
+    else if (oreos > 0 && oreos % 100 === 0) announce(`You now have ${oreos} Oreos!`)
   }, [oreos, announce])
 
-  const handleOreoClick = () => {
-    startAutomation()
-    actions.getOreo()
-    playSound('click')
-  }
+  const { breakCombo } = actions
+  useEffect(() => {
+    if (!combo) return
+    const timer = setTimeout(breakCombo, 1000)
+    return () => clearTimeout(timer)
+  }, [combo, breakCombo])
 
-  const handleBuyGadget = (type) => {
-    startAutomation()
+  const buyGadget = type => {
     const success = actions.buyGadget(type)
     playSound(success ? 'purchase' : 'error')
-    
-    // Visual feedback
-    if (settings.animationsEnabled) {
-      if (success) {
-        announce('Gadget purchased!')
-        // Add success flash to gadgets side
-        const gadgetsSide = document.querySelector('.gadgets-side')
-        gadgetsSide?.classList.add('success-flash')
-        setTimeout(() => gadgetsSide?.classList.remove('success-flash'), 400)
-      } else {
-        announce('Not enough Oreos!')
-        // Add shake animation to oreo
-        const biscuit = document.querySelector('.big-biscuit')
-        biscuit?.classList.add('shake-animation')
-        setTimeout(() => biscuit?.classList.remove('shake-animation'), 500)
-      }
-    } else {
-      // Just announce without animation
-      if (success) {
-        announce('Gadget purchased!')
-      } else {
-        announce('Not enough Oreos!')
-      }
-    }
+    announce(success ? `Purchased ${type}!` : 'Not enough Oreos!')
   }
 
-  const handlePrestige = () => {
+  const prestige = () => {
     actions.prestige(initialState.gadgets)
     playSound('achievement')
-    announce('You have prestiged! Enjoy your multiplier boost!')
-  }
-
-  const handleBuyPrestigeUpgrade = (upgradeId) => {
-    const { PRESTIGE_UPGRADES } = require('./components/PrestigeShop')
-    const upgrade = PRESTIGE_UPGRADES.find(u => u.id === upgradeId)
-    if (!upgrade) return
-    
-    actions.buyPrestigeUpgrade(upgrade)
-    playSound('achievement')
-    announce(`Purchased ${upgrade.name}!`)
-  }
-
-  const handleGoldenOreoCollect = (bonus) => {
-    actions.collectGoldenOreo(bonus)
-    playSound('achievement')
-    announce(`Golden Oreo collected! +${bonus} Oreos!`)
+    announce('Prestige complete! Enjoy your multiplier boost.')
   }
 
   return (
-    <ErrorBoundary>
-      <div className={`oreo-clicker ${!settings.animationsEnabled ? 'animations-disabled' : ''}`}>
-        <GoldenOreo state={state} onCollect={handleGoldenOreoCollect} />
-        <ComboIndicator comboCount={state.combo || 0} onComboBreak={actions.breakCombo} />
-        
-        {/* Top Bar - Header and Settings */}
-        <div className="top-bar">
-          <Header />
-          <Settings onImportSave={() => window.location.reload()} initialState={initialState} />
+    <div className={`oreo-clicker ${settings.animationsEnabled ? '' : 'animations-disabled'}`}>
+      <header className="top-bar">
+        <Header />
+        <div className="switch modes" role="group" aria-label="Game mode">
+          <button aria-pressed={mode === 'classic'} onClick={() => selectMode('classic')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9 8h.1M15 11h.1M10 15h.1" strokeWidth="3" />
+            </svg>
+            Classic
+          </button>
+          <button aria-pressed={mode === 'stack'} onClick={() => selectMode('stack')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5" />
+            </svg>
+            Stack 3D
+          </button>
         </div>
-        
-        <div className="oreo-bg">
-          {/* Left Side - Main Clicker Area */}
-          <div className="biscuit-side">
-            <div className="clicker-area">
-              <OreoBiscuit getOreo={handleOreoClick} />
-              
-              {/* Stats under the oreo */}
-              <div className="main-stats">
-                <Counter oreos={oreos} />
-                <Speed speed={speed} />
-              </div>
-              
-              {/* Prestige section - prominent position */}
-              <ErrorBoundary>
-                <PrestigeButton state={state} onPrestige={handlePrestige} />
-              </ErrorBoundary>
-            </div>
+        <Settings state={state} onImportSave={actions.importSave} onOpenChange={setSettingsOpen} />
+      </header>
+      {saveError && <div role="alert">{saveError}</div>}
+      <main className="oreo-bg">
+        <section className="playfield" aria-label="Play">
+          <div className="balance">
+            <div className="oreos-counter">{formatNumber(balance)} {balance === 1 ? 'Oreo' : 'Oreos'}</div>
+            <div className="oreo-speed">{formatSpeed(speed)} per second</div>
           </div>
-          
-          <Notifications messages={messages} />
-          
-          {/* Right Side - Shop and Progress */}
-          <div className="gadgets-side">
-            <div className="shop-container">
-              {/* Prestige Upgrades Section */}
-              <ErrorBoundary>
-                <PrestigeShop 
-                  prestige={state.prestige} 
-                  prestigeUpgrades={state.prestigeUpgrades}
-                  onPurchase={handleBuyPrestigeUpgrade}
-                />
-              </ErrorBoundary>
-              
-              {/* Gadgets Shop Section */}
-              <div className="gadgets-shop-section">
-                <SectionHeader 
-                  icon="🏪" 
-                  title="Gadgets Shop" 
-                  subtitle="Automate your Oreo production"
-                />
-                <ErrorBoundary>
-                  <LazyGadgetsList buyGadget={handleBuyGadget} gadgets={gadgets} />
-                </ErrorBoundary>
-              </div>
-              
-              {/* Progress and Achievements Section */}
-              <div className="progress-section">
-                <SectionHeader 
-                  icon="🎯" 
-                  title="Progress & Achievements" 
-                  subtitle="Track your milestones"
-                />
-                <ErrorBoundary>
-                  <ProgressIndicator state={state} unlockedAchievements={achievements.unlockedAchievements} />
-                </ErrorBoundary>
-                
-                <ErrorBoundary>
-                  <LazyTrophies state={state} unlockedAchievements={achievements.unlockedAchievements} />
-                </ErrorBoundary>
-              </div>
-              
-              {/* Statistics Section */}
-              <div className="stats-section">
-                <SectionHeader 
-                  icon="📊" 
-                  title="Statistics" 
-                  subtitle="Your game stats"
-                />
-                <ErrorBoundary>
-                  <LazyStats state={state} />
-                </ErrorBoundary>
-              </div>
-            </div>
+          <ErrorBoundary key={mode}>
+            {mode === 'classic' ? (
+              <Classic combo={combo} value={clickValue(state)} onClick={() => {
+                actions.getOreo()
+                playSound('click')
+              }} />
+            ) : (
+              <Stack tower={tower} onDrop={actions.dropLayer} onRetry={actions.retryStack}
+                settingsOpen={settingsOpen} />
+            )}
+          </ErrorBoundary>
+          <PrestigeButton state={state} onPrestige={prestige} />
+        </section>
+        <aside className="shop-container" aria-label="Collection">
+          <div className="switch panels" role="group" aria-label="Collection views">
+            {['Shop', 'Progress', 'Stats'].map(name => (
+              <button key={name} aria-pressed={panel === name} onClick={() => setPanel(name)}>
+                {name}
+              </button>
+            ))}
           </div>
-        </div>
-      </div>
-    </ErrorBoundary>
+          <div className="panel" key={panel}>
+            <ErrorBoundary>
+              {panel === 'Shop' && (
+                <>
+                  <PrestigeShop prestige={state.prestige} prestigeUpgrades={state.prestigeUpgrades}
+                    onPurchase={upgrade => {
+                      actions.buyPrestigeUpgrade(upgrade)
+                      playSound('achievement')
+                      announce(`Purchased ${upgrade.name}!`)
+                    }} />
+                  <LazyGadgetsList buyGadget={buyGadget} gadgets={gadgets} oreos={oreos} />
+                </>
+              )}
+              {panel === 'Progress' && (
+                <>
+                  <h2>Next milestone</h2>
+                  <ProgressIndicator state={state} unlockedAchievements={unlockedAchievements} />
+                  <LazyTrophies unlockedAchievements={unlockedAchievements} />
+                </>
+              )}
+              {panel === 'Stats' && <LazyStats state={state} />}
+            </ErrorBoundary>
+          </div>
+        </aside>
+      </main>
+      <GoldenOreo state={state} onCollect={bonus => {
+        actions.collectGoldenOreo(bonus)
+        playSound('achievement')
+        announce(`Golden Oreo collected! +${bonus} Oreos!`)
+      }} />
+      <Notifications messages={messages} />
+    </div>
   )
 }
 

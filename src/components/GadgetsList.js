@@ -1,45 +1,30 @@
 import React from 'react'
-import { useSettings } from '../context/SettingsContext'
 import { formatNumber, formatSpeed } from '../utils/formatNumber'
 
-function GadgetsList(props) {
-  const { gadgets, buyGadget } = props
-  const { settings } = useSettings()
-  
-  const handleBuyClick = (event, gadgetType) => {
-    if (settings.animationsEnabled) {
-      const button = event.currentTarget
-      button.classList.add('pulse-animation')
-      setTimeout(() => button.classList.remove('pulse-animation'), 300)
-    }
-    buyGadget(gadgetType)
-  }
-  
+function GadgetsList({ gadgets, buyGadget, oreos }) {
   const listItems = gadgets.map(gadget => (
     <li className="automation-item" key={gadget.type}>
       <button 
-        className="buy-gadget" 
-        onClick={(e) => handleBuyClick(e, gadget.type)}
+        className={`buy-gadget ${oreos >= gadget.cost ? 'available' : ''}`}
+        onClick={() => buyGadget(gadget.type)}
         aria-label={`Buy ${gadget.type} for ${formatNumber(gadget.cost)} oreos. Produces ${formatSpeed(gadget.speed)} oreos per second. Currently own ${gadget.count}.`}
       >
         <i className={`icon icon-${gadget.type}`} aria-hidden="true" />
-        <span className="gadget-name">{gadget.type}</span>
+        <span className="gadget-name">{gadget.type} <span key={gadget.count} className="gadgets-count">
+          ×{gadget.count}
+        </span></span>
         <span className="gadget-cost">
-          {formatNumber(gadget.cost)} oreos
+          {formatNumber(gadget.cost)} <small>Oreos</small>
         </span>
-        <div>
-          <small>{formatSpeed(gadget.speed)} oreo per second!</small>
-        </div>
-        <span className="gadgets-count" aria-label={`Owned: ${gadget.count}`}>
-          {gadget.count}
-        </span>
+        <small>+{formatSpeed(gadget.speed)} / sec</small>
       </button>
     </li>
   ))
 
   return (
     <div>
-      <h2 className="oreo-font">Automation Gadgets!</h2>
+      <h2>Gadgets</h2>
+      <p>Earn Oreos automatically in both modes.</p>
       <ul className="automation-store">
         {listItems}
       </ul>

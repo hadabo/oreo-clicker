@@ -4,7 +4,6 @@ import { useSettings } from '../context/SettingsContext'
 class SoundManager {
   constructor() {
     this.audioContext = null
-    this.initAudio()
   }
 
   initAudio() {
@@ -16,6 +15,7 @@ class SoundManager {
   }
 
   playTone(frequency, duration = 0.1, type = 'sine') {
+    if (!this.audioContext) this.initAudio()
     if (!this.audioContext) return
 
     const oscillator = this.audioContext.createOscillator()

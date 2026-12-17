@@ -62,13 +62,8 @@
       "count": 0
     }
   ],
-  "messages": [
-    {
-      "type": "info",
-      "text": "Click on the big OREO biscuit to Start :)",
-      "time": 0
-    }
-  ],
+  "messages": [],
+  "mode": "classic",
   "autoSaveTimeout": 5,
   "prestige": {
     "level": 0,

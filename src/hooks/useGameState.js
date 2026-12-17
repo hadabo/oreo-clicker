@@ -1,10 +1,41 @@
-import { useReducer, useCallback } from 'react'
+import { useReducer, useCallback, useEffect, useRef, useState } from 'react'
 import { MESSAGE_DURATION } from '../constants'
 import { formatNumber } from '../utils/formatNumber'
 import reducer from '../reducer'
+import { loadProgress, saveProgress } from '../utils/saveManager'
+import { useSettings } from '../context/SettingsContext'
 
-export function useGameState(initialState) {
-  const [state, dispatch] = useReducer(reducer, initialState)
+export function useGameState() {
+  const [state, dispatch] = useReducer(reducer, undefined, loadProgress)
+  const { settings } = useSettings()
+  const [saveError, setSaveError] = useState('')
+  const latest = useRef(state)
+
+  const checkpoint = useCallback(() => {
+    if (latest.current.loadFailed) return
+    try {
+      saveProgress(latest.current)
+      setSaveError('')
+    } catch (error) {
+      console.error('Could not save progress:', error)
+      setSaveError('Could not save. Export your progress from Settings.')
+    }
+  }, [])
+
+  useEffect(() => {
+    const previous = latest.current
+    latest.current = state
+    if (previous.mode !== state.mode || previous.tower !== state.tower ||
+        previous.gadgets !== state.gadgets || previous.prestige !== state.prestige ||
+        (previous.ticks !== state.ticks && state.ticks % settings.autoSaveInterval === 0)) {
+      checkpoint()
+    }
+  }, [state, settings.autoSaveInterval, checkpoint])
+
+  useEffect(() => {
+    window.addEventListener('pagehide', checkpoint)
+    return () => window.removeEventListener('pagehide', checkpoint)
+  }, [checkpoint])
 
   const getOreo = useCallback(() => {
     dispatch({ type: 'GET_OREO' })
@@ -42,18 +73,10 @@ export function useGameState(initialState) {
     }
   }, [state])
 
-  const tick = useCallback((elapsedTime, autoSaveInterval = 10) => {
-    dispatch({ 
-      type: 'TICK',
-      payload: { elapsedTime }
-    })
-    if (elapsedTime && elapsedTime % autoSaveInterval === 0) {
-      dispatch({ 
-        type: 'SAVE_PROGRESS',
-        payload: { autoSaveInterval }
-      })
-    }
-  }, [dispatch])
+  useEffect(() => {
+    const timer = setInterval(() => dispatch({ type: 'TICK' }), 1000)
+    return () => clearInterval(timer)
+  }, [])
 
   const prestige = useCallback((initialGadgets) => {
     dispatch({ 
@@ -82,10 +105,14 @@ export function useGameState(initialState) {
 
   return {
     state,
+    saveError: state.loadFailed ? 'Save unreadable. Auto-save paused to protect it. Import a backup in Settings.' : saveError,
     actions: {
+      setMode: mode => dispatch({ type: 'SET_MODE', mode }),
+      importSave: state => dispatch({ type: 'IMPORT_SAVE', state }),
+      dropLayer: offset => dispatch({ type: 'DROP_LAYER', offset }),
+      retryStack: () => dispatch({ type: 'RETRY_STACK' }),
       getOreo,
       buyGadget,
-      tick,
       prestige,
       buyPrestigeUpgrade,
       collectGoldenOreo,

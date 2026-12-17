@@ -1,19 +1,19 @@
 import React, { useState, useRef } from 'react'
 import { useSettings } from '../context/SettingsContext'
 import { useTheme } from '../context/ThemeContext'
-import { useAnnouncement } from '../hooks/useAnnouncement'
 import { exportSave, importSave } from '../utils/saveManager'
+import '../assets/style/settings.css'
 
-function Settings({ onImportSave, initialState }) {
+function Settings({ state, onImportSave, onOpenChange }) {
   const { settings, updateSetting, resetSettings } = useSettings()
   const { currentTheme, themes, changeTheme } = useTheme()
-  const announce = useAnnouncement()
-  const [isOpen, setIsOpen] = useState(false)
+  const [message, announce] = useState('')
+  const dialog = useRef(null)
   const fileInputRef = useRef(null)
 
   const handleExportSave = () => {
     try {
-      exportSave()
+      exportSave(state)
       announce('Save exported successfully!')
     } catch (error) {
       announce('Failed to export: ' + error.message)
@@ -26,11 +26,8 @@ function Settings({ onImportSave, initialState }) {
     if (!file) return
 
     try {
-      await importSave(file, initialState)
-      announce('Save imported! Reloading...')
-      setTimeout(() => {
-        window.location.reload()
-      }, 1000)
+      onImportSave(await importSave(file))
+      announce('Save imported!')
     } catch (error) {
       announce('Import failed: ' + error.message)
       console.error('Import error:', error)
@@ -40,26 +37,30 @@ function Settings({ onImportSave, initialState }) {
     event.target.value = ''
   }
 
-  if (!isOpen) {
-    return (
+  return (
+    <>
       <button 
         className="settings-toggle"
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          announce('')
+          onOpenChange(true)
+          dialog.current.showModal()
+        }}
         aria-label="Open settings"
         title="Settings"
       >
-        <span className="settings-icon">⚙️</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h4m6 0h8M3 17h9m6 0h3" />
+          <circle cx="10" cy="7" r="3" /><circle cx="15" cy="17" r="3" />
+        </svg>
       </button>
-    )
-  }
-
-  return (
-    <div className="settings-panel" role="dialog" aria-label="Game Settings">
+    <dialog ref={dialog} className="settings-panel" aria-label="Game Settings"
+      onClose={() => onOpenChange(false)}>
       <div className="settings-header">
         <h3>⚙️ Settings</h3>
         <button 
           className="settings-close"
-          onClick={() => setIsOpen(false)}
+          onClick={() => dialog.current.close()}
           aria-label="Close settings"
         >
           ✕
@@ -72,13 +73,11 @@ function Settings({ onImportSave, initialState }) {
           <h4>🎨 Appearance</h4>
           <div className="theme-options">
             {Object.entries(themes).map(([key, theme]) => (
-              <div
+              <button
                 key={key}
                 className={`theme-option ${currentTheme === key ? 'active' : ''}`}
                 onClick={() => changeTheme(key)}
-                role="button"
-                tabIndex={0}
-                onKeyPress={(e) => e.key === 'Enter' && changeTheme(key)}
+                aria-pressed={currentTheme === key}
                 aria-label={`Select ${theme.name} theme`}
               >
                 <div className="theme-preview">
@@ -99,7 +98,7 @@ function Settings({ onImportSave, initialState }) {
                   />
                 </div>
                 <div className="theme-name">{theme.name}</div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -152,8 +151,13 @@ function Settings({ onImportSave, initialState }) {
               type="number"
               min="5"
               max="60"
-              value={settings.autoSaveInterval}
-              onChange={(e) => updateSetting('autoSaveInterval', parseInt(e.target.value) || 10)}
+              key={settings.autoSaveInterval}
+              defaultValue={settings.autoSaveInterval}
+              onBlur={({ target }) => {
+                const seconds = Math.round(target.valueAsNumber) || settings.autoSaveInterval
+                target.value = Math.min(60, Math.max(5, seconds))
+                updateSetting('autoSaveInterval', target.valueAsNumber)
+              }}
               className="number-input"
             />
           </div>
@@ -180,6 +184,7 @@ function Settings({ onImportSave, initialState }) {
               aria-label="Import save file"
             />
           </div>
+          <div role="status">{message}</div>
         </div>
 
         {/* Reset */}
@@ -189,7 +194,8 @@ function Settings({ onImportSave, initialState }) {
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
+    </>
   )
 }
 

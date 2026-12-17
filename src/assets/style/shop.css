@@ -1,0 +1,114 @@
+.shop-container {
+  background: #f5f8ff;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  max-height: max(600px, calc(100svh - 116px));
+}
+.panels { background: #e4ebf8; margin: 18px 18px 0; color: var(--muted); }
+.panels button { padding: 0 10px; }
+.panel {
+  overflow-y: auto;
+  padding: 0 20px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #c0cde3 transparent;
+  animation: rise 180ms ease-out;
+}
+.panel h2 { font-size: 21px; letter-spacing: -.6px; margin: 20px 0 10px; }
+.panel p { color: var(--muted); font-size: 14px; margin: -6px 0 18px; }
+.panel ul { display: grid; gap: 10px; }
+.buy-gadget, .buy-prestige-upgrade, .stat-display, .trophy-display, .progress-indicator {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  text-align: left;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 14px;
+  box-shadow: 0 3px 0 #0f33800a;
+  font-weight: 750;
+  transition: transform 150ms, border-color 150ms;
+}
+.buy-gadget:hover, .buy-prestige-upgrade:enabled:hover {
+  border-color: #89a8ea;
+  transform: translateY(-2px);
+}
+.buy-gadget:active, .buy-prestige-upgrade:enabled:active { transform: scale(.97); }
+.icon, .prestige-upgrade-icon, .trophy-icon, .stat-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  grid-row: 1 / 3;
+  border-radius: 14px;
+  background: #e5edff center / 80% no-repeat;
+  font-size: 25px;
+}
+.icon-pointer { background-image: url('../images/pointer.svg'); background-color: #ece4ff; }
+.icon-grandma { background-image: url('../images/grandma.svg'); background-size: 155%; background-color: #fff2c2; }
+.icon-farm { background-image: url('../images/farm.svg'); background-color: #dcf9ec; }
+.icon-factory::before { content: '🏭'; }
+.icon-mine::before { content: '⛏️'; }
+.icon-spaceship::before { content: '🚀'; }
+.icon-laboratory::before { content: '🧪'; }
+.icon-portal::before { content: '🌀'; }
+.gadget-name { text-transform: capitalize; }
+.gadgets-count { display: inline-block; color: var(--muted); font-size: 13px; animation: pop 220ms; }
+.panel small, .progress-description { color: var(--muted); font-size: 13px; font-weight: 550; }
+.gadget-cost, .upgrade-cost {
+  grid-area: 1 / 3 / 3 / 4;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  background: #edf1fa;
+  color: #495e82;
+  text-align: center;
+}
+.gadget-cost small { color: inherit; }
+.available .gadget-cost, .buy-prestige-upgrade:enabled .upgrade-cost { background: #144cca; color: white; }
+.available, .buy-prestige-upgrade:enabled { border-color: #aec6ff; }
+.upgrade-locked-msg { grid-column: 2 / -1; }
+.trophy-desc { grid-column: 2 / -1; }
+.stat-value { font-variant-numeric: tabular-nums; color: #1246b8; }
+.progress-indicator { display: block; }
+.progress-header { display: flex; gap: 8px; align-items: center; }
+.progress-stats { margin-left: auto; font-size: 14px; }
+.progress-bar { overflow: hidden; height: 9px; border-radius: 10px; background: #dae5f9; margin: 12px 0; }
+.progress-bar-fill { height: 100%; background: #144cca; transition: width 250ms; }
+.confetti-container { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti-piece { position: absolute; top: -14px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
+
+.prestige-button, .prestige-accept, .prestige-cancel {
+  background: #ffdf83;
+  border-radius: 18px;
+  color: #372710;
+  padding: 12px 20px;
+  font-weight: bold;
+}
+.prestige-button { display: flex; align-items: center; gap: 16px; margin: auto; }
+.prestige-details, .prestige-stats { font-size: 13px; }
+.prestige-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #04132ccc;
+}
+.prestige-confirm-content { margin: 16px; background: white; color: var(--ink); padding: 28px; border-radius: 20px; }
+.prestige-rewards { padding: 20px 0; }
+.prestige-cancel { background: #edf1fa; margin-right: 10px; }
+
+@media (max-width: 760px) {
+  .shop-container { max-height: none; }
+  .panels { margin: 12px 12px 0; }
+  .panel { padding: 0 12px 14px; overflow: visible; }
+}
+@media (max-width: 420px) {
+  .panel button, .trophy-display, .stat-display { padding: 10px; column-gap: 8px; font-size: 14px; }
+  .gadget-cost small { display: block; font-size: 11px; }
+}

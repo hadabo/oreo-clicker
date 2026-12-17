@@ -1,0 +1,65 @@
+.classic {
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  width: 100%;
+  animation: rise 220ms ease-out;
+}
+
+.big-biscuit {
+  position: relative;
+  width: min(70%, 43svh, 390px);
+  padding: 0;
+  margin: 24px 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.big-biscuit::before, .big-biscuit::after {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 1px solid #ffffff4a;
+  box-shadow: 0 0 0 16px #ffffff0c, 0 0 0 40px #ffffff08;
+}
+
+.big-biscuit::after {
+  inset: -12%;
+  border: 2px dashed #ffffff36;
+  box-shadow: none;
+}
+
+.oreo-biscuit {
+  display: block;
+  width: 100%;
+  position: relative;
+  filter: drop-shadow(0 16px 14px #03133466);
+  transition: transform 170ms cubic-bezier(.2,.8,.4,1.6);
+}
+@media (hover: hover) {
+  .big-biscuit:hover .oreo-biscuit { transform: scale(1.04) rotate(4deg); }
+}
+.big-biscuit:active .oreo-biscuit { transform: scale(.94); transition-duration: 60ms; }
+.burst {
+  position: absolute;
+  font-size: 30px;
+  font-weight: 900;
+  color: #ffef98;
+  text-shadow: 0 2px 4px #34173f;
+  pointer-events: none;
+  animation: burst 600ms ease-out forwards;
+}
+.combo { display: inline-block; color: #ffea94; animation: pop 200ms; }
+@keyframes burst {
+  from { transform: translate(-50%, -50%) scale(.7); }
+  to { transform: translate(-50%, -95px) scale(1.15); opacity: 0; }
+}
+
+@media (max-width: 760px) {
+  .big-biscuit { width: min(58%, 30svh, 260px); margin: 16px 0; }
+  .classic { gap: 6px; }
+}

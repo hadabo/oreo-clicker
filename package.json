@@ -1,8 +1,8 @@
 {
   "name": "oreo-clicker",
-  "version": "1.0.0",
-  "description": "a tiny react game",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "Classic Oreo Clicker and Stack 3D with shared progress",
+  "private": true,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/hadabo/oreo-clicker.git"
@@ -18,14 +18,13 @@
   "bugs": {
     "url": "https://github.com/hadabo/oreo-clicker/issues"
   },
-  "homepage": "http://hadabo.github.io/oreo-clicker",
+  "homepage": "https://hadabo.github.io/oreo-clicker",
   "dependencies": {
     "gh-pages": "^6.1.1",
     "numeral": "^2.0.6",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-scripts": "^5.0.1",
-    "rxjs": "^7.8.2",
     "simple-crypto-js": "^3.0.1"
   },
   "devDependencies": {

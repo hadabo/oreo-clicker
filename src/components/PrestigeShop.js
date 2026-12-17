@@ -80,7 +80,7 @@ function PrestigeShop({ prestige, prestigeUpgrades = [], onPurchase }) {
             <li className="prestige-upgrade-item" key={upgrade.id}>
               <button 
                 className={`buy-prestige-upgrade ${owned ? 'owned' : ''} ${!canBuy ? 'disabled' : ''} ${locked ? 'locked' : ''}`}
-                onClick={() => !owned && canBuy && onPurchase(upgrade.id)}
+                onClick={() => !owned && canBuy && onPurchase(upgrade)}
                 disabled={owned || !canBuy}
                 aria-label={`${upgrade.name}: ${upgrade.description}. Cost: ${upgrade.cost} point${upgrade.cost !== 1 ? 's' : ''}. ${owned ? 'Already owned' : ''}`}
               >

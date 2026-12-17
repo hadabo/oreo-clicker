@@ -1,0 +1,107 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useSound } from '../../hooks/useSound'
+import { sweep } from './tower'
+import './stack.css'
+
+function Wafer({ layer, top, level }) {
+  const style = {
+    width: `${layer.width}em`,
+    height: `${layer.depth}em`,
+    left: `${layer.x - top.x - top.width / 2}em`,
+    top: `${layer.y - top.y - top.depth / 2}em`,
+    transform: `translateZ(${level * 14}em)`,
+  }
+  return (
+    <span className="wafer" style={style}>
+      <span className="wafer-face" />
+      <span className="wafer-front" />
+      <span className="wafer-side" />
+    </span>
+  )
+}
+
+export default function Stack({ tower, onDrop, onRetry, settingsOpen }) {
+  const { height, layers, best, over, reward } = tower
+  const top = layers[layers.length - 1]
+  const [running, setRunning] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const slider = useRef(null)
+  const elapsed = useRef(0)
+  const offset = useRef(0)
+  const previous = useRef(tower)
+  const { playSound } = useSound()
+
+  const pause = () => {
+    setRunning(false)
+    setPaused(true)
+  }
+
+  useEffect(() => {
+    if (!running) return
+    if (settingsOpen) pause()
+    document.addEventListener('visibilitychange', pause)
+    return () => document.removeEventListener('visibilitychange', pause)
+  }, [running, settingsOpen])
+
+  useLayoutEffect(() => {
+    if (tower === previous.current) return
+    previous.current = tower
+    elapsed.current = 0
+    if (over) {
+      setRunning(false)
+      playSound('error')
+    } else if (reward) playSound(reward > height ? 'purchase' : 'click')
+  }, [tower, height, over, reward, playSound])
+
+  useLayoutEffect(() => {
+    if (over) return
+    let frame
+    let last = performance.now()
+    const move = now => {
+      elapsed.current += Math.max(0, now - last)
+      last = now
+      offset.current = sweep(tower, elapsed.current)
+      slider.current.style.transform = `translate${height % 2 ? 'Y' : 'X'}(${offset.current}em)`
+      if (running) frame = requestAnimationFrame(move)
+    }
+    move(last)
+    return () => cancelAnimationFrame(frame)
+  }, [running, tower, height, over])
+
+  const play = () => {
+    if (over) onRetry()
+    if (running) onDrop(offset.current)
+    else setRunning(true)
+  }
+
+  const label = over ? 'Play again' : running ? 'Drop wafer' : height || paused ? 'Resume' : 'Start stacking'
+  return (
+    <div className="stack">
+      <div className="stack-score">
+        <span>Height <b>{height}</b></span>
+        <span>Best <b>{best}</b></span>
+        {running && <button onClick={pause}>Pause</button>}
+      </div>
+      <button className="stack-play" onClick={play} aria-label={label} aria-describedby="stack-help">
+        <span className="stage" aria-hidden="true">
+          <span className="world">
+            {layers.map((layer, i) => (
+              <Wafer key={height - layers.length + i} layer={layer} top={top} level={i - layers.length + 1} />
+            ))}
+            {!over && (
+              <span ref={slider} className="slider">
+                <Wafer layer={top} top={top} level={1} />
+              </span>
+            )}
+          </span>
+        </span>
+        <span className="stack-result" key={`${height}-${over}`} aria-live="polite">
+          {over ? `Missed! ${height} stacked` : running && reward > 0 &&
+            `${reward > height ? 'Perfect! ' : ''}+${reward} ${reward === 1 ? 'Oreo' : 'Oreos'}`}
+        </span>
+        <span className="stack-action">{label}</span>
+      </button>
+      <p id="stack-help">Tap or press Space to line up the wafers. Perfect drops earn 3×.</p>
+    </div>
+  )
+}

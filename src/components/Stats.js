@@ -9,6 +9,7 @@ export default function Stats({ state }) {
     { icon: '⏱️', label: 'Time Played', value: numeral(ticks).format('00:00:00'), type: 'time' },
     { icon: '👆', label: 'Total Clicks', value: formatNumber(clicks), type: 'clicks' },
     { icon: '🤖', label: 'Gadgets', value: formatNumber(gadgetsCount), type: 'gadgets' },
+    { icon: '🏆', label: 'Best Stack', value: state.tower.best, type: 'stack' },
   ]
   
   // Add prestige stats if available

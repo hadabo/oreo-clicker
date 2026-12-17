@@ -20,8 +20,8 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#01ffff",
-  "background_color": "#282c34",
-  "description": "A fun cookie clicker game with Oreo cookies!",
+  "theme_color": "#0a1939",
+  "background_color": "#0a1939",
+  "description": "Tap cookies in Classic or balance wafers in Stack 3D. One shared cookie collection.",
   "categories": ["games", "entertainment"]
 }

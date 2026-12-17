@@ -1,17 +1,40 @@
 import { STORAGE_KEY } from '../constants'
 import crepto from '../helpers/crypto'
-import { sanitizeGameState } from './validation'
+import { sanitizeGameState, validateGameState } from './validation'
+import initialState from '../initialState.json'
+import { newTower } from '../modes/stack/tower'
 
-export function exportSave() {
-  const saveData = localStorage.getItem(STORAGE_KEY)
-  if (!saveData) {
-    throw new Error('No save data found. Play the game first!')
-  }
-  
+function restore(data) {
+  const parsed = typeof data === 'string' ? JSON.parse(data) : data
+  if (!validateGameState(parsed)) throw new Error('Invalid game data')
+  const state = sanitizeGameState(parsed, initialState)
+  // Earlier releases only had three gadgets. Keep owned quantities and inflated prices.
+  state.gadgets = initialState.gadgets.map(gadget => {
+    const saved = state.gadgets.find(item => item.type === gadget.type)
+    return saved ? { ...gadget, count: saved.count, cost: saved.cost } : gadget
+  })
+  return state
+}
+
+export function loadProgress() {
   try {
-    // Decrypt to verify it's valid before exporting
-    const decryptedData = crepto('decrypt', saveData)
-    const prettyJson = JSON.stringify(decryptedData, null, 2)
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('progrees')
+    if (saved) return restore(crepto('decrypt', saved))
+  } catch (error) {
+    console.error('Failed to load save data:', error)
+    return { ...initialState, tower: newTower(), loadFailed: true }
+  }
+  return { ...initialState, tower: newTower() }
+}
+
+export function saveProgress(state) {
+  const data = JSON.stringify({ ...state, messages: [] })
+  localStorage.setItem(STORAGE_KEY, crepto('encrypt', data))
+}
+
+export function exportSave(state) {
+  try {
+    const prettyJson = JSON.stringify({ ...state, messages: [], loadFailed: undefined }, null, 2)
     
     const blob = new Blob([prettyJson], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -31,24 +54,13 @@ export function exportSave() {
   }
 }
 
-export function importSave(file, initialState) {
+export function importSave(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     
     reader.onload = (event) => {
       try {
-        const saveData = event.target.result
-        const parsedData = JSON.parse(saveData)
-        
-        // Validate the data structure
-        const validatedData = sanitizeGameState(parsedData, initialState)
-        
-        // Encrypt and store
-        const dataToStore = JSON.stringify(validatedData)
-        const encryptedData = crepto('encrypt', dataToStore)
-        localStorage.setItem(STORAGE_KEY, encryptedData)
-        
-        resolve(validatedData)
+        resolve(restore(event.target.result))
       } catch (error) {
         console.error('Import failed:', error)
         reject(new Error('Invalid save file format. Please check the file and try again.'))

@@ -1,4 +1,5 @@
-// Validation utilities for game state
+import { newTower, validTower } from '../modes/stack/tower'
+
 export function validateGameState(state) {
   if (!state || typeof state !== 'object') {
     return false
@@ -37,10 +38,16 @@ export function sanitizeGameState(state, fallback) {
     return fallback
   }
 
-  // Sanitize numbers to prevent NaN or Infinity
+  if (state.tower && !validTower(state.tower)) {
+    console.warn('Invalid tower data. Starting a new tower.')
+  }
   return {
+    ...fallback,
     ...state,
-    oreos: Math.max(0, Math.floor(state.oreos) || 0),
+    mode: state.mode === 'stack' ? 'stack' : 'classic',
+    tower: validTower(state.tower) ? state.tower : newTower(),
+    messages: [],
+    oreos: state.oreos,
     speed: Math.max(0, state.speed || 0),
     clicks: Math.max(0, Math.floor(state.clicks) || 0),
     ticks: Math.max(0, Math.floor(state.ticks) || 0),

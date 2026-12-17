@@ -59,10 +59,10 @@ describe('Validation Utils', () => {
       consoleSpy.mockRestore();
     });
 
-    test('floors decimal numbers', () => {
+    test('keeps fractional production but floors click counts', () => {
       const stateWithDecimals = { ...validState, oreos: 100.7, clicks: 50.3 };
       const result = sanitizeGameState(stateWithDecimals, fallback);
-      expect(result.oreos).toBe(100);
+      expect(result.oreos).toBe(100.7);
       expect(result.clicks).toBe(50);
     });
   });

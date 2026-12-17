@@ -1,19 +1,35 @@
-import crepto from './helpers/crypto'
-import { STORAGE_KEY, MAX_MESSAGES, OREO_CLICK_VALUE } from './constants'
+import { MAX_MESSAGES, OREO_CLICK_VALUE } from './constants'
+import { newTower, dropLayer } from './modes/stack/tower'
 import { calculatePrestigePoints, calculatePrestigeMultiplier } from './utils/prestige'
 import { applyPrestigeUpgrades } from './utils/prestigeUpgrades'
 import { calculateComboMultiplier } from './utils/combo'
 
+export function clickValue(state) {
+  return OREO_CLICK_VALUE * (state.prestige?.multiplier || 1) *
+    applyPrestigeUpgrades(state, 'click') * calculateComboMultiplier(state.combo || 0)
+}
+
 function reducer(state, action) {
   switch (action.type) {
+    case 'IMPORT_SAVE':
+      return action.state
+
+    case 'SET_MODE':
+      return { ...state, mode: action.mode }
+
+    case 'DROP_LAYER': {
+      if (state.mode !== 'stack' || state.tower.over) return state
+      const tower = dropLayer(state.tower, action.offset)
+      return { ...state, tower, oreos: state.oreos + tower.reward }
+    }
+
+    case 'RETRY_STACK':
+      return { ...state, tower: newTower(state.tower.best) }
+
     case 'GET_OREO':
-      const prestigeClickMultiplier = state.prestige?.multiplier || 1.0
-      const upgradeClickMultiplier = applyPrestigeUpgrades(state, 'click')
-      const comboMultiplier = calculateComboMultiplier(state.combo || 0)
-      const clickValue = OREO_CLICK_VALUE * prestigeClickMultiplier * upgradeClickMultiplier * comboMultiplier
       return {
         ...state,
-        oreos: state.oreos + clickValue,
+        oreos: state.oreos + clickValue(state),
         clicks: state.clicks + 1,
         combo: (state.combo || 0) + 1,
       }
@@ -43,24 +59,16 @@ function reducer(state, action) {
       const tickProductionBoost = applyPrestigeUpgrades(state, 'production')
       const oreosPerTick = oreosPerSecond(state.gadgets) * tickMultiplier * tickProductionBoost
       const newMessages = getUpdatedMessages(state.messages)
-      const elapsedTime = action.payload?.elapsedTime || 0
+      const elapsedTime = action.payload?.elapsedTime ?? state.ticks + 1
       
       return {
         ...state,
         ticks: elapsedTime,
+        speed: oreosPerTick,
         oreos: state.oreos + oreosPerTick,
         messages: newMessages,
         lastTickTime: Date.now(),
       }
-
-    case 'SAVE_PROGRESS':
-      // Save progress with current auto-save interval from settings
-      const autoSaveInterval = action.payload?.autoSaveInterval || state.autoSaveTimeout || 10
-      
-      if (state.ticks % autoSaveInterval === 0) {
-        saveProgress(state)
-      }
-      return state
 
     case 'PRESTIGE':
       const currentPrestige = state.prestige || { level: 0, points: 0, totalEarned: 0, multiplier: 1.0 }
@@ -80,6 +88,9 @@ function reducer(state, action) {
       const keptUpgrades = state.prestigeUpgrades || []
       const startingOreos = applyPrestigeUpgrades({ prestigeUpgrades: keptUpgrades }, 'starting_oreos')
       const resetState = {
+        loadFailed: state.loadFailed,
+        mode: state.mode,
+        tower: state.tower,
         oreos: startingOreos,
         clicks: 0,
         gadgetsCount: 0,
@@ -100,7 +111,6 @@ function reducer(state, action) {
         autoSaveTimeout: state.autoSaveTimeout
       }
       
-      saveProgress(resetState)
       return resetState
 
     case 'BUY_PRESTIGE_UPGRADE':
@@ -128,7 +138,6 @@ function reducer(state, action) {
         }]
       }
       
-      saveProgress(stateWithUpgrade)
       return stateWithUpgrade
 
     case 'COLLECT_GOLDEN_OREO':
@@ -181,29 +190,6 @@ function oreosPerSecond(gadgets) {
   return gadgets.reduce((accumulator, currentValue) => {
     return accumulator + (currentValue.speed * currentValue.count);
   }, 0);
-}
-
-function saveProgress(state) {
-  const newMessage = {
-    type: 'info',
-    text: `Click on the big OREO biscuit to resume :)`,
-    time: 0,
-    id: Date.now()
-  }
-  
-  const ticks = typeof state.ticks === 'number' ? state.ticks : 0;
-  
-  const stateToSave = { 
-    ...state, 
-    messages: [newMessage],
-    ticks,
-    lastTickTime: Date.now()
-  }
-  
-  const progress = JSON.stringify(stateToSave)
-  const encryptedProgress = crepto('encrypt', progress)
-
-  window.localStorage.setItem(STORAGE_KEY, encryptedProgress)
 }
 
 export default reducer

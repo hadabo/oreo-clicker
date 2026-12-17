@@ -1,6 +1,5 @@
 export { useGameState } from './useGameState'
-export { useTimer } from './useTimer'
 export { useAnnouncement } from './useAnnouncement'
-export { useSettings } from './useSettings'
+export { useSettings } from '../context/SettingsContext'
 export { useAchievements } from './useAchievements'
 export { useSound } from './useSound'

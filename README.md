@@ -1,77 +1,65 @@
-# oreoClicker
+# Oreo Clicker
 
-a tiny react game bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+[Play on GitHub Pages](https://hadabo.github.io/oreo-clicker/)
 
-# ToDo:
-- add basic testing to the code.
-- update the code to modern react.
-- better code splitting.
-- refactore main components
+## Playing v2
 
+Use the mode switch above the playfield. Both modes use the same Oreo balance,
+shop, automatic production, prestige upgrades and achievements.
 
-## Available Scripts
+- **Classic:** Tap the cookie, or focus it and press Space or Enter. Keep tapping
+  to build a combo. Spend Oreos on gadgets to earn more every second.
+- **Stack 3D:** Select **Start stacking**. Tap the playfield or press Space with
+  the drop button focused to land a sliding wafer. The movement alternates
+  between two axes. Overhangs are cut away, so the next target gets smaller.
+  Each layer earns its height in Oreos; a perfect drop pays triple. A miss
+  ends the run, not your earnings. **Play again** keeps your best height.
+- **Switching:** Leaving Stack pauses the run. Select **Resume** to continue
+  from the last completed layer. Opening Settings or hiding the tab pauses
+  the moving wafer. Gadget production continues while you play either mode.
 
-In the project directory, you can run:
+Use **Shop**, **Progress** and **Stats** to buy gadgets, check the next milestone
+and see your best stack. Settings includes four themes, sound, visual effects
+and the auto-save interval. Reduced-motion preferences disable decorative effects;
+the timing mechanic still moves during active play.
 
-### `npm start`
+### Saves
 
-Runs the app in the development mode.<br>
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Progress is stored in this browser, not on a server. Mode changes, drops and
+purchases save immediately; other progress saves periodically and on page exit.
+The first load also checks the original Pages save key and adds missing gadgets.
+Use **Settings → Export** before changing devices or clearing browser data.
+**Import** replaces the game state with a JSON backup. Preferences and the
+achievement history are separate browser-local settings.
 
-The page will reload if you make edits.<br>
-You will also see any lint errors in the console.
+## Development
 
-### `npm test`
+Use Node.js 22 or 24 and npm. Run `npm ci`, then `npm start`. The development
+server opens the game under `/oreo-clicker/`.
 
-Launches the test runner in the interactive watch mode.<br>
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+| Command | Purpose |
+| --- | --- |
+| `npm test -- --watchAll=false --runInBand` | Run the Jest suite once |
+| `npx eslint src --ext .js,.jsx` | Lint without modifying files |
+| `npm run build` | Generate the production site in `build/` |
+| `npm run deploy` | Build and publish `build/` to the `gh-pages` branch |
 
-### `npm run build`
+Deployment requires write access to `hadabo/oreo-clicker`. Push the verified
+source to `master` first, then run the deploy command. Verify the published
+asset manifest matches the local build and smoke-test both modes on Pages.
+The service worker in `public/` retires the old cache-first worker. If an
+older installation shows the previous interface, close old tabs and reload.
 
-Builds the app for production to the `build` folder.<br>
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Project map
 
-The build is minified and the filenames include the hashes.<br>
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (Webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/code-splitting
-
-### Analyzing the Bundle Size
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size
-
-### Making a Progressive Web App
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app
-
-### Advanced Configuration
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/advanced-configuration
-
-### Deployment
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/deployment
-
-### `npm run build` fails to minify
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
+- [Game shell](src/Game.js) and [reducer](src/reducer.js): shared controls,
+  economy and progress.
+- [Modes](src/modes/): Classic and Stack components, local styles and tower
+  geometry. Stack uses CSS 3D transforms and a frame-based input clock.
+- [Components](src/components/): shop, settings, progress and other shared UI.
+- [Hooks](src/hooks/) and [contexts](src/context/): state lifecycle, audio,
+  announcements, preferences and themes.
+- [Utilities](src/utils/): save handling, validation, scoring and formatting.
+- [Assets](src/assets/): images and shared styles.
+- [Historical notes](docs/archive/): earlier plans and implementation reports.
+  Paths and behavior in these snapshots refer to older versions.

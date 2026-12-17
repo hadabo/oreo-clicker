@@ -2,19 +2,18 @@ import { useState, useEffect } from 'react'
 import { ACHIEVEMENTS, checkAchievements } from '../utils/achievements'
 
 export function useAchievements(gameState, onNewAchievement) {
-  const [unlockedAchievements, setUnlockedAchievements] = useState([])
-  const [newAchievements, setNewAchievements] = useState([])
-
-  useEffect(() => {
+  const [unlockedAchievements, setUnlockedAchievements] = useState(() => {
     const saved = localStorage.getItem('oreo-clicker-achievements')
     if (saved) {
       try {
-        setUnlockedAchievements(JSON.parse(saved))
+        return JSON.parse(saved)
       } catch (error) {
         console.warn('Failed to load achievements:', error)
       }
     }
-  }, [])
+    return []
+  })
+  const [newAchievements, setNewAchievements] = useState([])
 
   useEffect(() => {
     const newlyUnlocked = checkAchievements(gameState, unlockedAchievements)

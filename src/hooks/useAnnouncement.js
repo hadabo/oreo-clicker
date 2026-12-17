@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 export function useAnnouncement() {
   const announceRef = useRef(null)
@@ -24,15 +24,16 @@ export function useAnnouncement() {
     return () => {
       if (announceRef.current && document.body.contains(announceRef.current)) {
         document.body.removeChild(announceRef.current)
+        announceRef.current = null
       }
     }
   }, [])
 
-  const announce = (message) => {
+  const announce = useCallback((message) => {
     if (announceRef.current) {
       announceRef.current.textContent = message
     }
-  }
+  }, [])
 
   return announce
 }
