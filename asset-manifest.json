@@ -1,25 +1,24 @@
 {
   "files": {
-    "main.css": "/oreo-clicker/static/css/main.a674296d.chunk.css",
-    "main.js": "/oreo-clicker/static/js/main.718e6688.chunk.js",
-    "main.js.map": "/oreo-clicker/static/js/main.718e6688.chunk.js.map",
-    "runtime-main.js": "/oreo-clicker/static/js/runtime-main.158ec469.js",
-    "runtime-main.js.map": "/oreo-clicker/static/js/runtime-main.158ec469.js.map",
-    "static/js/2.008d55ad.chunk.js": "/oreo-clicker/static/js/2.008d55ad.chunk.js",
-    "static/js/2.008d55ad.chunk.js.map": "/oreo-clicker/static/js/2.008d55ad.chunk.js.map",
+    "main.css": "/oreo-clicker/static/css/main.ed4ed532.css",
+    "main.js": "/oreo-clicker/static/js/main.5afac840.js",
+    "static/js/383.075a9d5e.chunk.js": "/oreo-clicker/static/js/383.075a9d5e.chunk.js",
+    "static/js/675.ce483a1e.chunk.js": "/oreo-clicker/static/js/675.ce483a1e.chunk.js",
+    "static/js/865.742a5c74.chunk.js": "/oreo-clicker/static/js/865.742a5c74.chunk.js",
+    "static/media/oreo.png": "/oreo-clicker/static/media/oreo.7fa65691bca9b2c4ea24.png",
+    "static/media/oreo-logo.png": "/oreo-clicker/static/media/oreo-logo.6ea9dba747fd73205b52.png",
+    "static/media/grandma.svg": "/oreo-clicker/static/media/grandma.f454ea1e2d5ce12ded60.svg",
+    "static/media/farm.svg": "/oreo-clicker/static/media/farm.1a7f515d794f82826463.svg",
+    "static/media/pointer.svg": "/oreo-clicker/static/media/pointer.c41141735ab91f331899.svg",
     "index.html": "/oreo-clicker/index.html",
-    "precache-manifest.dbcd9b7e1431f1af5b48444662f0aa0f.js": "/oreo-clicker/precache-manifest.dbcd9b7e1431f1af5b48444662f0aa0f.js",
-    "service-worker.js": "/oreo-clicker/service-worker.js",
-    "static/css/main.a674296d.chunk.css.map": "/oreo-clicker/static/css/main.a674296d.chunk.css.map",
-    "static/js/2.008d55ad.chunk.js.LICENSE.txt": "/oreo-clicker/static/js/2.008d55ad.chunk.js.LICENSE.txt",
-    "static/media/game.css": "/oreo-clicker/static/media/ten-gadgets.3df05eb1.svg",
-    "static/media/oreo-logo.png": "/oreo-clicker/static/media/oreo-logo.6e871b98.png",
-    "static/media/oreo.png": "/oreo-clicker/static/media/oreo.6eb78e8a.png"
+    "main.ed4ed532.css.map": "/oreo-clicker/static/css/main.ed4ed532.css.map",
+    "main.5afac840.js.map": "/oreo-clicker/static/js/main.5afac840.js.map",
+    "383.075a9d5e.chunk.js.map": "/oreo-clicker/static/js/383.075a9d5e.chunk.js.map",
+    "675.ce483a1e.chunk.js.map": "/oreo-clicker/static/js/675.ce483a1e.chunk.js.map",
+    "865.742a5c74.chunk.js.map": "/oreo-clicker/static/js/865.742a5c74.chunk.js.map"
   },
   "entrypoints": [
-    "static/js/runtime-main.158ec469.js",
-    "static/js/2.008d55ad.chunk.js",
-    "static/css/main.a674296d.chunk.css",
-    "static/js/main.718e6688.chunk.js"
+    "static/css/main.ed4ed532.css",
+    "static/js/main.5afac840.js"
   ]
 }
