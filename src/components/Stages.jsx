@@ -1,4 +1,3 @@
-import React from 'react'
 import { STAGES, stageIndex, stageScore } from '../utils/stages'
 import Icon from './Icon'
 

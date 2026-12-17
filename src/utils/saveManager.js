@@ -1,5 +1,5 @@
 import { STORAGE_KEY } from '../constants'
-import crepto from '../helpers/crypto'
+import { encodeSave, decodeSave } from '../helpers/crypto'
 import { sanitizeGameState, validateGameState } from './validation'
 import initialState from '../initialState.json'
 import { newTower } from '../modes/stack/tower'
@@ -19,7 +19,7 @@ function restore(data) {
 export function loadProgress() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('progrees')
-    if (saved) return restore(crepto('decrypt', saved))
+    if (saved) return restore(decodeSave(saved))
   } catch (error) {
     console.error('Failed to load save data:', error)
     return { ...initialState, tower: newTower(), loadFailed: true }
@@ -29,7 +29,7 @@ export function loadProgress() {
 
 export function saveProgress(state) {
   const data = JSON.stringify({ ...state, messages: [] })
-  localStorage.setItem(STORAGE_KEY, crepto('encrypt', data))
+  localStorage.setItem(STORAGE_KEY, encodeSave(data))
 }
 
 export function exportSave(state) {
@@ -50,7 +50,7 @@ export function exportSave(state) {
     return true
   } catch (error) {
     console.error('Export failed:', error)
-    throw new Error('Failed to export save data')
+    throw new Error('Failed to export save data', { cause: error })
   }
 }
 

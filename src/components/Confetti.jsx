@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 function Confetti({ trigger, duration = 3000 }) {
   const [particles, setParticles] = useState([])

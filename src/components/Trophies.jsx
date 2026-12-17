@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { ACHIEVEMENTS } from '../utils/achievements'
 import Confetti from './Confetti'
 import Icon from './Icon'
 import { useSettings } from '../context/SettingsContext'
 
-export default function Trophies({ state, unlockedAchievements = [] }) {
+export default function Trophies({ unlockedAchievements = [] }) {
   const { settings } = useSettings()
   const [confettiTrigger, setConfettiTrigger] = useState(0)
   const [previousCount, setPreviousCount] = useState(0)

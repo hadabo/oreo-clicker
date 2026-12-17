@@ -1,4 +1,3 @@
-import React from 'react'
 import { ACHIEVEMENTS } from '../utils/achievements'
 import { formatNumber } from '../utils/formatNumber'
 import Icon from './Icon'

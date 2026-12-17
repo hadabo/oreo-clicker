@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 
 // Helper function to create lazy-loaded components with a loading fallback
 export function createLazyComponent(importFunc, fallback = null) {

@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { validateGameState, sanitizeGameState } from './validation';
 
 describe('Validation Utils', () => {
@@ -22,7 +23,8 @@ describe('Validation Utils', () => {
     });
 
     test('returns false for missing required properties', () => {
-      const { oreos, ...incompleteState } = validState;
+      const incompleteState = { ...validState };
+      delete incompleteState.oreos;
       expect(validateGameState(incompleteState)).toBe(false);
     });
 
@@ -51,7 +53,7 @@ describe('Validation Utils', () => {
 
     test('returns fallback for invalid state', () => {
       // Suppress console.warn for this test
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       
       const result = sanitizeGameState(null, fallback);
       expect(result).toEqual(fallback);

@@ -1,13 +1,11 @@
-import React from 'react'
+import { vi } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import Oreo from './Game'
 import { ThemeProvider } from './context/ThemeContext'
 import { SettingsProvider } from './context/SettingsContext'
-import initialState from './initialState.json'
-import crypto from './helpers/crypto'
 import { loadProgress, importSave } from './utils/saveManager'
 
-jest.mock('./hooks/useSound', () => ({ useSound: () => ({ playSound: jest.fn() }) }))
+vi.mock('./hooks/useSound', () => ({ useSound: () => ({ playSound: vi.fn() }) }))
 
 function renderGame() {
   return render(
@@ -20,12 +18,11 @@ function renderGame() {
 const button = name => screen.getByRole('button', { name })
 
 beforeEach(() => localStorage.clear())
-afterEach(() => jest.restoreAllMocks())
 
 test('Classic clicks and a timed drop share a balance and the tower survives switching and reload', async () => {
   let frame
-  jest.spyOn(performance, 'now').mockReturnValue(0)
-  jest.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => {
+  vi.spyOn(performance, 'now').mockReturnValue(0)
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => {
     frame = callback
     return 1
   })
@@ -51,9 +48,12 @@ test('Classic clicks and a timed drop share a balance and the tower survives swi
   expect(loadProgress().tower.height).toBe(1)
 })
 
-test('restores the original Pages save, adds missing gadgets and keeps production running in Stack', async () => {
-  const legacy = { ...initialState, oreos: 10.95, gadgets: initialState.gadgets.slice(0, 3) }
-  localStorage.setItem('progrees', crypto('encrypt', JSON.stringify(legacy)))
+// Synthetic saves generated with the old codecs, independent of the current writer.
+test.each([
+  ['progrees', '91124a35ed9fce46ab42491bd50dbe5a03934164f7ee8ae91ec452202bdd100ar8rxPAuQt1Ah8Qve39K/oyc84rSQsL75iEAMVHhwDT632b55tg+PuPDmAXpWigvLjnbrZpUUxsJIkWE3kG/NYTGdcm6yGfJ1TluNx7eM4OPYqIXnsyrVakkxcxk/N4f+wL+vH6jziO6sxJrk9ESBXUg4wjypak7VUDpCyrwuxT0=c05713ebb7363459b2311cc43decc9dfe8a78ec4ed781fb0256c051fd95d5bf7'],
+  ['progress', 'eb7ab43a3207c5b31fe7d50c7ff9a8fef62dda9173ee24867911b15f4477ed90fPVx8Kypig6mNCkV1lHw+RA+/zJqulKkAsMJzCar72r5QXL7No9eUtXg4Sq0IVD5g1ra3IcYs79J/KdPIFz60esImkPL3nu0ZvJCC4r4sPy9NIUEbEQ7TfzKgvfvejrg7uKhefRDy0GnDHgrc/SemFMLADiY4mwY0nAojQe43fo=39058398ff935a806c474d508b652fe3a6cccadf87cad676a99075cf26de1160'],
+])('restores %s, adds missing gadgets and keeps production running in Stack', async (key, save) => {
+  localStorage.setItem(key, save)
   renderGame()
   fireEvent.click(await screen.findByRole('button', { name: /Buy pointer/ }))
   expect(button(/Buy portal/)).toBeInTheDocument()
@@ -66,7 +66,7 @@ test('restores the original Pages save, adds missing gadgets and keeps productio
 })
 
 test('rejects an invalid backup instead of replacing existing progress', async () => {
-  jest.spyOn(console, 'error').mockImplementation(() => {})
+  vi.spyOn(console, 'error').mockImplementation(() => {})
   await expect(importSave(new File(['{}'], 'broken.json'))).rejects.toThrow('Invalid save')
 })
 

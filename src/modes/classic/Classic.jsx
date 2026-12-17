@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import biscuit from '../../assets/images/oreo.png'
 import { useSettings } from '../../context/SettingsContext'
 import { calculateComboMultiplier } from '../../utils/combo'

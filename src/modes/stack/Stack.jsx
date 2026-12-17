@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useSound } from '../../hooks/useSound'
 import { sweep } from './tower'
 import './stack.css'

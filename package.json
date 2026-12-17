@@ -1,6 +1,10 @@
 {
   "name": "oreo-clicker",
-  "version": "2.1.0",
+  "version": "2.1.1",
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
   "description": "Classic Oreo Clicker and Stack 3D with shared progress",
   "private": true,
   "repository": {
@@ -20,43 +24,39 @@
   },
   "homepage": "https://hadabo.github.io/oreo-clicker",
   "dependencies": {
-    "gh-pages": "^6.1.1",
+    "crypto-es": "^3.1.3",
     "numeral": "^2.0.6",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-scripts": "^5.0.1",
-    "simple-crypto-js": "^3.0.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@craco/craco": "^7.1.0",
-    "@testing-library/jest-dom": "^6.1.5",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.5.1",
-    "cross-env": "^10.1.0"
+    "@eslint/js": "^10.0.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "happy-dom": "^21.0.4",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   },
   "scripts": {
-    "start": "cross-env NODE_OPTIONS='--no-deprecation' craco start",
-    "build": "cross-env NODE_OPTIONS='--no-deprecation' craco build",
-    "test": "cross-env NODE_OPTIONS='--no-deprecation' craco test",
-    "test:coverage": "cross-env NODE_OPTIONS='--no-deprecation' craco test --coverage --watchAll=false",
-    "eject": "react-scripts eject",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build",
-    "lint": "eslint src --ext .js,.jsx --fix",
-    "analyze": "npm run build && npx serve -s build"
+    "start": "npm run dev",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "npm run lint -- --fix",
+    "check": "npm run lint && npm test && npm run build",
+    "deploy": "gh workflow run pages.yml --ref master"
   },
-  "browserslist": {
-    "production": [
-      ">0.5%",
-      "not dead",
-      "not op_mini all",
-      "not ie <= 11"
-    ],
-    "development": [
-      "last 2 chrome version",
-      "last 2 firefox version",
-      "last 2 safari version",
-      "last 2 edge version"
-    ]
+  "allowScripts": {
+    "fsevents": false
   }
 }

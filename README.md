@@ -1,6 +1,7 @@
 # Oreo Clicker
 
 [Play on GitHub Pages](https://hadabo.github.io/oreo-clicker/)
+· [CI and deployments](https://github.com/hadabo/oreo-clicker/actions/workflows/pages.yml)
 
 ## Playing v2.1
 
@@ -42,25 +43,43 @@ achievement history are separate browser-local settings.
 
 ## Development
 
-Use Node.js 22 or 24 and npm. Run `npm ci`, then `npm start`. The development
-server opens the game under `/oreo-clicker/`.
+Use Node.js 24 (the version in [.nvmrc](.nvmrc)) and npm. Run `npm ci`,
+then `npm start` or `npm run dev`. Open the Vite URL, normally
+<http://localhost:5173/oreo-clicker/>. Use npm for dependency changes and
+commit [package-lock.json](package-lock.json) with [package.json](package.json).
 
 | Command | Purpose |
 | --- | --- |
-| `npm test -- --watchAll=false --runInBand` | Run the Jest suite once |
-| `npx eslint src --ext .js,.jsx` | Lint without modifying files |
+| `npm test` | Run Vitest once, or append `-- src/Game.test.jsx` for the game tests |
+| `npm run test:watch` | Rerun tests while editing |
+| `npm run test:coverage` | Run tests with V8 coverage in `coverage/` |
+| `npm run lint` | Run ESLint without modifying files; warnings fail the check |
+| `npm run lint:fix` | Apply available ESLint fixes |
 | `npm run build` | Generate the production site in `build/` |
-| `npm run deploy` | Build and publish `build/` to the `gh-pages` branch |
+| `npm run preview` | Serve an existing build at <http://localhost:4173/oreo-clicker/> |
+| `npm run check` | Run the same lint, test and production build checks as CI |
+| `npm run deploy` | Request a fresh deployment of remote `master` via an authenticated GitHub CLI |
 
-Deployment requires write access to `hadabo/oreo-clicker`. Push the verified
-source to `master` first, then run the deploy command. Verify the published
-asset manifest matches the local build and smoke-test both modes on Pages.
+## CI and deployment
+
+[GitHub Actions](.github/workflows/pages.yml) installs from the npm lockfile
+and runs `npm run check` on pull requests and pushes to `master`. Only a
+successful `master` run uploads the checked build and deploys it to GitHub
+Pages. Pull requests cannot deploy. No manual publish step or personal token
+is needed. Use `npm run deploy` only to rerun the workflow; it does not
+publish local files. Check the Actions run for completion and the site URL.
+
+Pages must use **Settings → Pages → Source → GitHub Actions**. The base
+path is set in [vite.config.js](vite.config.js). To roll back, revert the
+problematic change on `master` and let the workflow publish the new build.
+Dependabot checks npm dependencies and Actions weekly.
+
 The service worker in `public/` retires the old cache-first worker. If an
 older installation shows the previous interface, close old tabs and reload.
 
 ## Project map
 
-- [Game shell](src/Game.js) and [reducer](src/reducer.js): shared controls,
+- [Game shell](src/Game.jsx) and [reducer](src/reducer.js): shared controls,
   economy and progress.
 - [Modes](src/modes/): Classic and Stack components, local styles and tower
   geometry. Stack uses CSS 3D transforms and a frame-based input clock.
@@ -69,5 +88,5 @@ older installation shows the previous interface, close old tabs and reload.
   announcements, preferences and themes.
 - [Utilities](src/utils/): save handling, validation, scoring and formatting.
 - [Assets](src/assets/): images and shared styles.
-- [Historical notes](docs/archive/): earlier plans and implementation reports.
+- [Historical notes](docs/archive/README.md): earlier plans and implementation reports.
   Paths and behavior in these snapshots refer to older versions.

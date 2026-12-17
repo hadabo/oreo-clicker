@@ -1,5 +1,3 @@
-import React from 'react'
-
 export default function Notifications({ messages }) {
   return (
     messages.length > 0 && (

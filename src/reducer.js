@@ -55,7 +55,7 @@ function reducer(state, action) {
       }, 'classic', lifetimeTaps)
     }
 
-    case 'BUY_GADGET':
+    case 'BUY_GADGET': {
       const baseSpeed = oreosPerSecond(action.newGadgets)
       const buyMultiplier = state.prestige?.multiplier || 1.0
       const productionBoost = applyPrestigeUpgrades(state, 'production')
@@ -68,14 +68,16 @@ function reducer(state, action) {
         speed,
       }
 
-    case 'PUSH_MESSAGE':
+    }
+    case 'PUSH_MESSAGE': {
       const lastThreeMessages = getMaxMessages(state.messages, MAX_MESSAGES)
       return {
         ...state,
         messages: [...lastThreeMessages, action.newMessage],
       }
 
-    case 'TICK':
+    }
+    case 'TICK': {
       const tickMultiplier = state.prestige?.multiplier || 1.0
       const tickProductionBoost = applyPrestigeUpgrades(state, 'production')
       const oreosPerTick = oreosPerSecond(state.gadgets) * tickMultiplier * tickProductionBoost
@@ -91,7 +93,8 @@ function reducer(state, action) {
         lastTickTime: Date.now(),
       }
 
-    case 'PRESTIGE':
+    }
+    case 'PRESTIGE': {
       const currentPrestige = state.prestige || { level: 0, points: 0, totalEarned: 0, multiplier: 1.0 }
       const newPrestigePoints = calculatePrestigePoints(state.oreos + currentPrestige.totalEarned)
       const pointsGained = newPrestigePoints - currentPrestige.points
@@ -135,7 +138,8 @@ function reducer(state, action) {
       
       return resetState
 
-    case 'BUY_PRESTIGE_UPGRADE':
+    }
+    case 'BUY_PRESTIGE_UPGRADE': {
       const currentPoints = state.prestige?.points || 0
       const upgrade = action.payload.upgrade
       const alreadyOwned = (state.prestigeUpgrades || []).includes(upgrade.id)
@@ -162,7 +166,8 @@ function reducer(state, action) {
       
       return stateWithUpgrade
 
-    case 'COLLECT_GOLDEN_OREO':
+    }
+    case 'COLLECT_GOLDEN_OREO': {
       const goldenBonus = action.payload.bonus
       const stateWithBonus = {
         ...state,
@@ -177,6 +182,7 @@ function reducer(state, action) {
       
       return stateWithBonus
 
+    }
     case 'BREAK_COMBO':
       return {
         ...state,

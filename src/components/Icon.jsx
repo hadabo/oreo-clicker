@@ -1,5 +1,3 @@
-import React from 'react'
-
 const paths = {
   factory: 'M3 21V10l6 4v-4l6 4 1-11h4l1 18H3Zm3-4h2m3 0h2m3 0h2M16 7h4',
   mine: 'M2 20h20M4 20l2-13h12l2 13M4 7V4h16v3zM8 20v-6a4 4 0 0 1 8 0v6M6 10h3m6 0h3m-8 7h4',
